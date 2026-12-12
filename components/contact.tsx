@@ -9,61 +9,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Instagram, Youtube, Linkedin, Twitter } from "lucide-react"
-
-const contactInfo = [
-  {
-    icon: <Mail className="h-5 w-5" />,
-    label: "Email",
-    value: "ranveerwork007@gmail.com",
-    href: "mailto:ranveerwork007@gmail.com",
-  },
-  {
-    icon: <Phone className="h-5 w-5" />,
-    label: "Phone",
-    value: "+91 80917 83736",
-    href: "tel:+918091783736",
-  },
-  {
-    icon: <MapPin className="h-5 w-5" />,
-    label: "Location",
-    value: "Chandigarh, India",
-    href: null,
-  },
-  {
-    icon: <Clock className="h-5 w-5" />,
-    label: "Response Time",
-    value: "Within 24 hours",
-    href: null,
-  },
-]
-
-const socialLinks = [
-  {
-    icon: <Instagram className="h-5 w-5" />,
-    label: "Instagram",
-    href: "https://www.instagram.com/ranveer.vfx",
-    username: "@ranveer.vfx",
-  },
-  {
-    icon: <Youtube className="h-5 w-5" />,
-    label: "YouTube",
-    href: "https://youtube.com/@ranveerwork-x5s?si=ISIYgIRCqlmKfzPE",
-    username: "@ranveerwork-x5s",
-  },
-  {
-    icon: <Linkedin className="h-5 w-5" />,
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/ranveer-kaushal/",
-    username: "Ranveer Kaushal",
-  },
-  {
-    icon: <Twitter className="h-5 w-5" />,
-    label: "Twitter",
-    href: "https://x.com/ranveerkaushall",
-    username: "@ranveerkaushall",
-  },
-]
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from "lucide-react"
+import { Icon, SOCIAL_ICONS } from "@/lib/content/icons"
+import type { PortfolioContent } from "@/lib/content/types"
 
 const projectTypes = [
   "YouTube Content",
@@ -76,7 +24,17 @@ const projectTypes = [
   "Other",
 ]
 
-export function Contact() {
+export function Contact({ contact }: { contact: PortfolioContent["contact"] }) {
+  const contactInfo = [
+    { icon: <Mail className="h-5 w-5" />, label: "Email", value: contact.email, href: contact.email ? `mailto:${contact.email}` : null },
+    { icon: <Phone className="h-5 w-5" />, label: "Phone", value: contact.phone, href: contact.phone ? `tel:${contact.phone.replace(/[^+\d]/g, "")}` : null },
+    { icon: <MapPin className="h-5 w-5" />, label: "Location", value: contact.location, href: null },
+    { icon: <Clock className="h-5 w-5" />, label: "Response Time", value: contact.responseTime, href: null },
+  ].filter((info) => info.value)
+  const socialLinks = contact.socials.map((s) => ({
+    ...s,
+    icon: <Icon name={s.platform} set={SOCIAL_ICONS} className="h-5 w-5" />,
+  }))
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -163,9 +121,9 @@ export function Contact() {
 
   if (isSubmitted) {
     return (
-      <section id="contact" className="bg-background py-20 md:py-28">
+      <section id="contact" className="relative py-24 md:py-32">
           <div className="site-container max-w-4xl">
-            <Card className="rounded-md border border-white/10 bg-[#151516] shadow-none">
+            <Card className="panel rounded-none shadow-none">
             <CardContent className="p-12 text-center">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-6" />
               <h3 className="text-2xl font-bold text-foreground mb-4">Message Sent Successfully!</h3>
@@ -181,24 +139,25 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="bg-background py-20 md:py-28">
+    <section id="contact" className="relative py-24 md:py-32">
       <div className="site-container">
         {/* Section Header */}
         <div className="mb-12 max-w-3xl md:mb-16">
-          <div className="section-kicker mb-4">Start a conversation</div>
-          <h2 className="section-title mb-5 text-balance text-foreground">
-            Let's Create Something Amazing
+          <div className="section-kicker mb-5">Final cut / Contact</div>
+          <h2 className="section-title mb-6 text-foreground">
+            Let&apos;s make
+            <br />
+            something <span className="chroma text-accent" data-text="move.">move.</span>
           </h2>
           <p className="max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-            Ready to bring your vision to life? Get in touch and let's discuss how we can make your project
-            extraordinary.
+            Tell me about the project: the footage, the vibe, the deadline. I reply to every brief within 24 hours.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[1.45fr_0.8fr_0.8fr] xl:gap-6">
           {/* Contact Form */}
           <div className="md:col-span-2 xl:col-span-1 xl:row-span-2">
-            <Card className="rounded-md border border-white/10 bg-[#151516] shadow-none">
+            <Card className="panel rounded-none shadow-none">
               <CardContent className="p-5 sm:p-8">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Name and Email */}
@@ -212,7 +171,7 @@ export function Contact() {
                         onChange={handleInputChange}
                         placeholder="Your full name"
                         required
-                        className="bg-background/50"
+                        className="rounded-none border-white/10 bg-[#07070a] focus-visible:ring-accent"
                       />
                     </div>
                     <div className="space-y-2">
@@ -225,7 +184,7 @@ export function Contact() {
                         onChange={handleInputChange}
                         placeholder="your@email.com"
                         required
-                        className="bg-background/50"
+                        className="rounded-none border-white/10 bg-[#07070a] focus-visible:ring-accent"
                       />
                     </div>
                   </div>
@@ -238,7 +197,7 @@ export function Contact() {
                         <Badge
                           key={type}
                           variant={formData.projectType === type ? "default" : "outline"}
-                          className={`cursor-pointer rounded-full px-4 py-2 transition-all duration-200 ${
+                          className={`hud cursor-pointer rounded-none px-3.5 py-2 text-[0.62rem] transition-all duration-200 ${
                             formData.projectType === type ? "bg-accent text-accent-foreground" : "border-white/15 text-muted-foreground hover:border-accent/50 hover:bg-white/5 hover:text-foreground"
                           }`}
                           onClick={() => handleProjectTypeSelect(type)}
@@ -259,7 +218,7 @@ export function Contact() {
                         value={formData.budget}
                         onChange={handleInputChange}
                         placeholder="e.g., $500-1000"
-                        className="border-white/10 bg-[#101011] focus-visible:ring-accent"
+                        className="rounded-none border-white/10 bg-[#07070a] focus-visible:ring-accent"
                       />
                     </div>
                     <div className="space-y-2">
@@ -270,7 +229,7 @@ export function Contact() {
                         value={formData.timeline}
                         onChange={handleInputChange}
                         placeholder="e.g., 2 weeks"
-                        className="border-white/10 bg-[#101011] focus-visible:ring-accent"
+                        className="rounded-none border-white/10 bg-[#07070a] focus-visible:ring-accent"
                       />
                     </div>
                   </div>
@@ -286,13 +245,13 @@ export function Contact() {
                       placeholder="Tell me about your project, goals, and any specific requirements..."
                       rows={5}
                       required
-                      className="resize-none border-white/10 bg-[#101011] focus-visible:ring-accent"
+                      className="resize-none rounded-none border-white/10 bg-[#07070a] focus-visible:ring-accent"
                     />
                   </div>
 
                   {/* Error Message Display */}
                   {submitError && (
-                    <div className="rounded-sm border border-red-400/25 bg-red-950/30 p-4">
+                    <div className="border border-red-400/25 bg-red-950/30 p-4">
                       <p className="text-red-600 dark:text-red-400 text-sm">{submitError}</p>
                     </div>
                   )}
@@ -308,9 +267,9 @@ export function Contact() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || !isFormValid}
-                    className={`h-12 w-full rounded-full text-sm font-bold transition-all duration-300 ${
+                    className={`h-14 w-full rounded-none text-sm font-bold uppercase tracking-wider transition-all duration-300 ${
                       isFormValid && !isSubmitting
-                        ? "bg-accent hover:bg-accent/90 text-accent-foreground hover:scale-105 cursor-pointer"
+                        ? "bg-accent hover:bg-accent/90 text-accent-foreground hover:-translate-y-0.5 cursor-pointer"
                         : "bg-muted text-muted-foreground cursor-not-allowed"
                     }`}
                   >
@@ -334,14 +293,14 @@ export function Contact() {
           {/* Contact Info & Social */}
           <div className="contents">
             {/* Contact Information */}
-              <Card className="rounded-md border border-white/10 bg-[#151516] shadow-none md:col-span-1 xl:col-start-2 xl:row-start-1">
+              <Card className="panel rounded-none shadow-none md:col-span-1 xl:col-start-2 xl:row-start-1">
               <CardContent className="p-5">
                 <h3 className="text-xl font-semibold text-foreground">Get In Touch</h3>
                 <div className="mb-6 mt-3 h-px w-10 bg-accent" />
                 <div className="space-y-4">
                   {contactInfo.map((info) => (
                     <div key={info.label} className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/20 bg-accent/5 text-accent">{info.icon}</div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-accent/30 bg-accent/5 text-accent">{info.icon}</div>
                       <div>
                         <div className="text-sm text-muted-foreground">{info.label}</div>
                         {info.href ? (
@@ -362,7 +321,7 @@ export function Contact() {
             </Card>
 
             {/* Social Media */}
-              <Card className="rounded-md border border-white/10 bg-[#151516] shadow-none md:col-span-1 xl:col-start-3 xl:row-start-1">
+              <Card className="panel rounded-none shadow-none md:col-span-1 xl:col-start-3 xl:row-start-1">
               <CardContent className="p-5">
                 <h3 className="text-xl font-semibold text-foreground">Follow My Work</h3>
                 <div className="mb-4 mt-3 h-px w-10 bg-accent" />
@@ -375,7 +334,7 @@ export function Contact() {
                       rel="noopener noreferrer"
                       className="group flex items-center gap-3 border-b border-white/5 py-3 transition-colors duration-200 last:border-0 hover:text-accent"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/20 text-accent transition-colors duration-200 group-hover:border-accent/50 group-hover:bg-accent group-hover:text-accent-foreground">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 bg-black/20 text-accent transition-colors duration-200 group-hover:border-accent/50 group-hover:bg-accent group-hover:text-accent-foreground">
                         {social.icon}
                       </div>
                       <div>
@@ -391,7 +350,7 @@ export function Contact() {
             </Card>
 
             {/* Quick Response Promise */}
-              <Card className="rounded-md border border-accent/25 bg-accent/5 py-0 shadow-none md:col-span-2 xl:col-start-2 xl:col-span-2 xl:row-start-2">
+              <Card className="rounded-none border border-accent/30 bg-accent/5 py-0 shadow-none md:col-span-2 xl:col-start-2 xl:col-span-2 xl:row-start-2">
               <CardContent className="p-5 py-4 text-center">
                 <Clock className="h-8 w-8 text-accent mx-auto mb-3" />
                 <h4 className="font-semibold text-foreground mb-2">Quick Response Guarantee</h4>

@@ -1,150 +1,93 @@
 "use client"
 
-import type React from "react"
+import { ArrowUpRight } from "lucide-react"
+import { Icon } from "@/lib/content/icons"
+import type { Service } from "@/lib/content/types"
+import { scrollToSection } from "@/lib/scroll"
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Video, Smartphone, Building2, Film, Zap, Award } from "lucide-react"
-import { cn } from "@/lib/utils"
-
-interface Service {
-  icon: React.ReactNode
-  title: string
-  description: string
-  features: string[]
-  price: string
-}
-
-const services: Service[] = [
-  {
-    icon: <Smartphone className="h-8 w-8" />,
-    title: "Short-form Content",
-    description: "Engaging reels and short videos optimized for social media platforms with high retention rates.",
-    features: ["Instagram Reels", "TikTok Videos", "YouTube Shorts", "Quick Turnaround"],
-    price: "From $150",
-  },
-  {
-    icon: <Video className="h-8 w-8" />,
-    title: "YouTube Editing",
-    description: "Complete YouTube video production from raw footage to polished content that drives engagement.",
-    features: ["Full Video Editing", "Thumbnail Design", "SEO Optimization", "Analytics Support"],
-    price: "From $300",
-  },
-  {
-    icon: <Building2 className="h-8 w-8" />,
-    title: "Corporate Projects",
-    description: "Professional corporate videos that communicate your brand message with clarity and impact.",
-    features: ["Brand Videos", "Training Content", "Event Coverage", "Testimonials"],
-    price: "From $500",
-  },
-  {
-    icon: <Film className="h-8 w-8" />,
-    title: "Cinematic Storytelling",
-    description: "Narrative-driven content with cinematic quality that captivates and inspires your audience.",
-    features: ["Documentary Style", "Color Grading", "Sound Design", "Motion Graphics"],
-    price: "From $800",
-  },
-  {
-    icon: <Zap className="h-8 w-8" />,
-    title: "Quick Edits",
-    description: "Fast turnaround editing for time-sensitive content without compromising on quality.",
-    features: ["24-48h Delivery", "Basic Color Correction", "Audio Sync", "Format Optimization"],
-    price: "From $100",
-  },
-  {
-    icon: <Award className="h-8 w-8" />,
-    title: "Premium Package",
-    description: "Complete video production service with premium features and dedicated project management.",
-    features: ["Full Production", "Multiple Revisions", "Priority Support", "Custom Graphics"],
-    price: "From $1200",
-  },
-]
-
-export function Services() {
-  const scrollToContact = () => {
-    const element = document.getElementById("contact")
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-    }
-  }
-
+export function Services({ services }: { services: Service[] }) {
   return (
-    <section id="services" className="border-y border-white/5 bg-[#101011] py-20 md:py-28">
-      <div className="site-container">
+    <section id="services" className="relative border-y border-white/5 bg-[#0a0a0e] py-24 md:py-32">
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="site-container relative">
         {/* Section Header */}
-        <div className="mb-12 max-w-3xl md:mb-16">
-          <div className="section-kicker mb-4">What I do</div>
-          <h2 className="section-title mb-5 text-balance text-foreground">Services & Expertise</h2>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-            From quick social media edits to cinematic masterpieces, I offer comprehensive video editing services
-            tailored to your needs.
+        <div className="mb-14 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div>
+            <div className="section-kicker mb-5">Render queue / Services</div>
+            <h2 className="section-title text-foreground">
+              What I <span className="text-accent">render</span>
+              <br />
+              <span className="text-outline">for you.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-base leading-7 text-muted-foreground lg:justify-self-end">
+            From quick social cuts to full cinematic pieces with VFX. Every job ships color graded, sound mixed and ready
+            to publish.
           </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <Card
-              key={service.title}
-              className={cn(
-                "group relative overflow-hidden rounded-md border border-white/10 bg-[#151516] shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-accent/50",
-                "animate-fade-in-up",
-              )}
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <CardContent className="p-8">
-                <div className="flex items-center mb-6">
-                  <div className="rounded-sm border border-accent/30 bg-accent/5 p-3 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
-                    {service.icon}
+        {/* Render queue */}
+        <div className="panel">
+          <div className="hud hidden grid-cols-[4rem_1.3fr_1.6fr_8rem] gap-6 border-b border-white/10 px-6 py-3 text-[0.6rem] text-muted-foreground md:grid">
+            <span>Job</span>
+            <span>Output</span>
+            <span>Includes</span>
+            <span className="text-right">Rate</span>
+          </div>
+          <ul>
+            {services.map((service, index) => (
+              <li key={service.id} className="render-row group relative border-b border-white/5 last:border-0">
+                <span className="render-bar absolute inset-y-0 left-0 w-full bg-gradient-to-r from-accent/12 via-accent/5 to-transparent" aria-hidden="true" />
+                <div
+                  className="relative grid w-full grid-cols-[3rem_1fr] gap-x-4 gap-y-3 px-5 py-7 text-left md:grid-cols-[4rem_1.3fr_1.6fr_8rem] md:items-center md:gap-6 md:px-6"
+                >
+                  <span className="hud pt-1 text-accent md:pt-0">{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-[var(--vfx-cyan)]" aria-hidden="true"><Icon name={service.icon} className="h-6 w-6" /></span>
+                      <h3 className="text-xl font-extrabold uppercase tracking-tight text-foreground transition-colors group-hover:text-accent md:text-2xl">
+                        {service.title}
+                      </h3>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{service.description}</p>
                   </div>
-                  <div className="ml-4">
-                    <h3 className="text-xl font-semibold text-foreground text-balance">{service.title}</h3>
-                    <p className="text-accent font-semibold">{service.price}</p>
+                  <ul className="col-start-2 flex flex-wrap gap-2 md:col-start-auto">
+                    {service.features.map((feature) => (
+                      <li key={feature} className="hud border border-white/10 bg-black/30 px-2.5 py-1.5 text-[0.58rem] text-muted-foreground">
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="col-start-2 flex items-center justify-between gap-3 md:col-start-auto md:justify-end">
+                    <span className="text-lg font-black text-foreground">{service.price}</span>
+                    <button
+                      onClick={() => scrollToSection("contact")}
+                      className="cursor-pointer p-1 after:absolute after:inset-0 after:content-['']"
+                      aria-label={`Start a ${service.title} project`}
+                    >
+                      <ArrowUpRight className="h-5 w-5 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
-
-                <p className="text-muted-foreground mb-6 text-pretty">{service.description}</p>
-
-                <ul className="space-y-2 mb-6">
-                  {service.features.map((feature) => (
-                    <li key={feature} className="flex items-center text-sm text-muted-foreground">
-                      <div className="w-1.5 h-1.5 bg-accent rounded-full mr-3" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  onClick={scrollToContact}
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-300 group-hover:scale-105"
-                >
-                  Get Started
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* CTA Section */}
-        <div className="mt-14 border-t border-white/10 pt-12 md:mt-20 md:pt-16">
-          <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-            <div>
-            <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4 text-balance">
-              Ready to Transform Your Vision?
-            </h3>
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-              Let's discuss your project and create something extraordinary together. Every story deserves to be told
-              beautifully.
+        {/* CTA */}
+        <div className="mt-16 flex flex-col items-start justify-between gap-8 border-l-2 border-accent pl-6 md:flex-row md:items-center">
+          <div>
+            <h3 className="text-3xl font-black uppercase tracking-tight text-foreground md:text-4xl">Got raw footage?</h3>
+            <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
+              Send it over. I&apos;ll tell you what it could become, and quote it within 24 hours.
             </p>
-            </div>
-            <Button
-              size="lg"
-              onClick={scrollToContact}
-              className="h-12 shrink-0 rounded-full bg-accent px-7 text-sm font-bold text-accent-foreground hover:bg-accent/90"
-            >
-              Start Your Project
-            </Button>
           </div>
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="inline-flex h-14 shrink-0 cursor-pointer items-center gap-2 bg-accent px-7 text-sm font-bold uppercase tracking-wider text-accent-foreground transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            Start your project <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

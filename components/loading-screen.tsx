@@ -1,44 +1,40 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { cn } from "@/lib/utils"
 
+/** Short film-leader countdown (3, 2, 1) shown once on load. Skipped for reduced motion. */
 export function LoadingScreen() {
+  const [count, setCount] = useState(3)
   const [isLoading, setIsLoading] = useState(true)
-  const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    const progressTimer = window.setTimeout(() => setProgress(100), 40)
-    const dismissalTimer = window.setTimeout(() => setIsLoading(false), 180)
-
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsLoading(false)
+      return
+    }
+    const tick = window.setInterval(() => setCount((c) => Math.max(1, c - 1)), 330)
+    const done = window.setTimeout(() => setIsLoading(false), 1000)
     return () => {
-      window.clearTimeout(progressTimer)
-      window.clearTimeout(dismissalTimer)
+      window.clearInterval(tick)
+      window.clearTimeout(done)
     }
   }, [])
 
   if (!isLoading) return null
 
   return (
-    <div
-      className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center bg-background transition-opacity duration-500",
-        !isLoading && "opacity-0 pointer-events-none",
-      )}
-    >
-      <div className="text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent animate-pulse-slow">
-          <span className="h-4 w-4 rounded-full bg-accent" />
-        </div>
-
-        <h2 className="mb-4 text-2xl font-bold text-foreground">ranveer<span className="text-accent">.vfx</span></h2>
-        <p className="text-muted-foreground mb-8">Loading portfolio...</p>
-
-        <div className="w-64 h-2 bg-muted rounded-full overflow-hidden mx-auto">
-          <div className="h-full bg-accent transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
-        </div>
-
-        <div className="text-sm text-muted-foreground mt-4">{Math.round(progress)}%</div>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#07070a]" role="status" aria-label="Loading portfolio">
+      <div className="relative flex h-56 w-56 items-center justify-center overflow-hidden rounded-full border border-white/15">
+        <div className="leader-sweep absolute inset-0" aria-hidden="true" />
+        <span className="absolute left-1/2 top-0 h-full w-px bg-white/15" aria-hidden="true" />
+        <span className="absolute left-0 top-1/2 h-px w-full bg-white/15" aria-hidden="true" />
+        <span className="absolute inset-6 rounded-full border border-white/10" aria-hidden="true" />
+        <span className="relative text-8xl font-black text-foreground" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {count}
+        </span>
+      </div>
+      <div className="hud absolute bottom-10 left-1/2 flex -translate-x-1/2 items-center gap-2 text-muted-foreground">
+        <span className="rec-dot" aria-hidden="true" /> Ranveer<span className="text-accent">.vfx</span>
       </div>
     </div>
   )

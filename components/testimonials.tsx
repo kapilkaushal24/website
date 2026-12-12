@@ -1,213 +1,136 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Star, Quote } from "lucide-react"
+import { Star, ChevronLeft, ChevronRight } from "lucide-react"
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
+import type { Testimonial } from "@/lib/content/types"
 
-interface Testimonial {
-  id: number
-  name: string
-  role: string
-  company: string
-  content: string
-  rating: number
-  avatar: string
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
 }
 
-const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    name: "Sarah Johnson",
-    role: "Marketing Director",
-    company: "TechFlow Solutions",
-    content:
-      "Ranveer transformed our corporate training videos into engaging, professional content that our employees actually want to watch. The attention to detail and storytelling approach exceeded our expectations.",
-    rating: 5,
-    avatar: "/sarah.jpg",
-  },
-  {
-    id: 2,
-    name: "Marcus Rodriguez",
-    role: "Content Creator",
-    company: "YouTube Channel (500K+ subs)",
-    content:
-      "Working with Ranveer has been a game-changer for my channel. The editing quality is consistently outstanding, and the quick turnaround times have allowed me to maintain a regular upload schedule.",
-    rating: 5,
-    avatar: "/marcus.jpg",
-  },
-  {
-    id: 3,
-    name: "Emily Chen",
-    role: "Wedding Planner",
-    company: "Elegant Events Co.",
-    content:
-      "Ranveer captured the emotion and beauty of our couples' special days perfectly. The cinematic quality and attention to the smallest details made each wedding film a treasured keepsake.",
-    rating: 5,
-    avatar: "/Emily.jpg",
-  },
-  {
-    id: 4,
-    name: "David Thompson",
-    role: "Startup Founder",
-    company: "InnovateLab",
-    content:
-      "Our product launch video needed to tell a compelling story in under 2 minutes. Ranveer delivered exactly what we needed - a video that converted viewers into customers.",
-    rating: 5,
-    avatar: "/David.jpg",
-  },
-  {
-    id: 5,
-    name: "Lisa Park",
-    role: "Fitness Influencer",
-    company: "FitLife Brand",
-    content:
-      "The workout videos Ranveer edited for my brand have incredible energy and flow. The color grading and music sync are perfect, making every routine look professional and motivating.",
-    rating: 5,
-    avatar: "/lisa.jpg",
-  },
-  {
-    id: 6,
-    name: "Robert Kim",
-    role: "Documentary Producer",
-    company: "Independent Films",
-    content:
-      "Ranveer's storytelling ability is exceptional. The documentary we worked on together won three film festival awards. The editing brought our vision to life in ways we never imagined.",
-    rating: 5,
-    avatar: "/robert.jpg",
-  },
-]
-
-export function Testimonials() {
+export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
   useEffect(() => {
-    if (!isAutoPlaying) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIsAutoPlaying(false)
+  }, [])
 
+  useEffect(() => {
+    if (!isAutoPlaying) return
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % testimonials.length)
-    }, 5000)
-
+    }, 6000)
     return () => clearInterval(interval)
-  }, [isAutoPlaying])
+  }, [isAutoPlaying, testimonials.length])
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <Star
-        key={i}
-        className={cn("h-4 w-4", i < rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground")}
-      />
-    ))
+  const goTo = (index: number) => {
+    setCurrentIndex((index + testimonials.length) % testimonials.length)
+    setIsAutoPlaying(false)
   }
 
+  const renderStars = (rating: number) => (
+    <div className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={cn("h-3.5 w-3.5", i < rating ? "fill-accent text-accent" : "text-muted-foreground")} aria-hidden="true" />
+      ))}
+    </div>
+  )
+
+  if (!testimonials.length) return null
+  const current = testimonials[Math.min(currentIndex, testimonials.length - 1)]
+
   return (
-    <section id="testimonials" className="border-y border-white/5 bg-[#101011] py-20 md:py-28">
+    <section id="testimonials" className="relative border-y border-white/5 bg-[#0a0a0e] py-24 md:py-32">
       <div className="site-container">
-        {/* Section Header */}
-        <div className="mb-12 max-w-3xl md:mb-16">
-          <div className="section-kicker mb-4">Kind words</div>
-          <h2 className="section-title mb-5 text-balance text-foreground">What Clients Say</h2>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-            Don't just take my word for it. Here's what clients have to say about working with me.
-          </p>
-        </div>
-
-        {/* Featured Testimonial */}
-        <div className="mb-14">
-          <Card className="mx-auto max-w-5xl rounded-md border border-white/10 border-l-2 border-l-accent bg-[#151516] shadow-none">
-            <CardContent className="p-6 md:p-12">
-              <div className="mb-6 flex items-center justify-center md:mb-8">
-                <Quote className="h-10 w-10 text-accent opacity-70" />
-              </div>
-
-              <blockquote className="mb-8 text-center text-xl font-medium leading-relaxed text-foreground text-pretty md:text-2xl">
-                "{testimonials[currentIndex].content}"
-              </blockquote>
-
-              <div className="flex items-center justify-center space-x-4">
-                <Avatar className="h-16 w-16">
-                  <AvatarImage
-                    src={testimonials[currentIndex].avatar || "/placeholder.svg"}
-                    alt={testimonials[currentIndex].name}
-                  />
-                  <AvatarFallback>
-                    {testimonials[currentIndex].name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="text-center">
-                  <div className="font-semibold text-foreground">{testimonials[currentIndex].name}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {testimonials[currentIndex].role} at {testimonials[currentIndex].company}
-                  </div>
-                  <div className="flex items-center justify-center mt-2 space-x-1">
-                    {renderStars(testimonials[currentIndex].rating)}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Navigation Dots */}
-          <div className="flex items-center justify-center mt-8 space-x-2">
-            {testimonials.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => {
-                  setCurrentIndex(index)
-                  setIsAutoPlaying(false)
-                }}
-                  className={cn(
-                    "h-2.5 w-2.5 rounded-full transition-all duration-300",
-                  index === currentIndex
-                    ? "bg-accent scale-125"
-                    : "bg-muted-foreground/30 hover:bg-muted-foreground/50",
-                )}
-                aria-label={`Go to testimonial ${index + 1}`}
-              />
-            ))}
+        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <div className="section-kicker mb-5">Dailies / Client notes</div>
+            <h2 className="section-title text-foreground">
+              Signed off <span className="text-outline">on</span>
+              <br />
+              the <span className="text-accent">first cut.</span>
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => goTo(currentIndex - 1)}
+              className="flex h-12 w-12 cursor-pointer items-center justify-center border border-white/15 text-foreground transition-colors hover:border-accent hover:text-accent"
+              aria-label="Previous testimonial"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <span className="hud w-16 text-center text-muted-foreground" aria-live="polite">
+              {String(currentIndex + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}
+            </span>
+            <button
+              onClick={() => goTo(currentIndex + 1)}
+              className="flex h-12 w-12 cursor-pointer items-center justify-center border border-white/15 text-foreground transition-colors hover:border-accent hover:text-accent"
+              aria-label="Next testimonial"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((testimonial, index) => (
-            <Card
-              key={testimonial.id}
+        {/* Featured quote as a subtitle-style frame */}
+        <figure className="panel viewfinder relative overflow-hidden px-6 py-14 md:px-16 md:py-20">
+          <span className="vf-corner tl" /><span className="vf-corner tr" /><span className="vf-corner bl" /><span className="vf-corner br" />
+          <div className="hud mb-8 flex items-center gap-3 text-[0.6rem] text-muted-foreground">
+            <span className="rec-dot" aria-hidden="true" /> Take {String(currentIndex + 1).padStart(2, "0")}
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+            {renderStars(current.rating)}
+          </div>
+          <blockquote key={current.id} className="animate-fade-in-up max-w-4xl text-2xl font-bold leading-snug tracking-tight text-foreground md:text-4xl">
+            &ldquo;{current.content}&rdquo;
+          </blockquote>
+          <figcaption className="mt-10 flex items-center gap-4">
+            <Avatar className="h-12 w-12 rounded-none border border-white/15">
+              <AvatarImage src={current.avatar || "/placeholder.svg"} alt="" className="object-cover" />
+              <AvatarFallback className="rounded-none">{initials(current.name)}</AvatarFallback>
+            </Avatar>
+            <div>
+              <div className="font-bold text-foreground">{current.name}</div>
+              <div className="hud mt-1 text-[0.6rem] text-muted-foreground">
+                {current.role} · <span className="text-[var(--vfx-cyan)]">{current.company}</span>
+              </div>
+            </div>
+          </figcaption>
+          {/* Progress segments */}
+          <div className="absolute inset-x-0 bottom-0 flex gap-1 px-2 pb-2" aria-hidden="true">
+            {testimonials.map((t, index) => (
+              <span key={t.id} className={cn("h-[3px] flex-1 transition-colors duration-500", index <= currentIndex ? "bg-accent" : "bg-white/10")} />
+            ))}
+          </div>
+        </figure>
+
+        {/* Thumbnails */}
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {testimonials.map((t, index) => (
+            <button
+              key={t.id}
+              onClick={() => goTo(index)}
+              aria-label={`Show testimonial from ${t.name}`}
+              aria-pressed={index === currentIndex}
               className={cn(
-                "rounded-md border border-white/10 bg-card shadow-none transition-colors duration-300 hover:border-accent/40",
-                "animate-fade-in-up",
+                "flex cursor-pointer items-center gap-3 border p-3 text-left transition-colors duration-200",
+                index === currentIndex ? "border-accent bg-accent/10" : "border-white/10 hover:border-white/30",
               )}
-              style={{ animationDelay: `${index * 100}ms` }}
             >
-              <CardContent className="p-5 md:p-6">
-                <div className="flex items-center mb-4 space-x-1">{renderStars(testimonial.rating)}</div>
-
-                <p className="text-muted-foreground mb-4 text-pretty text-sm leading-relaxed">
-                  "{testimonial.content}"
-                </p>
-
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={testimonial.avatar || "/placeholder.svg"} alt={testimonial.name} />
-                    <AvatarFallback className="text-xs">
-                      {testimonial.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="font-semibold text-foreground text-sm">{testimonial.name}</div>
-                    <div className="text-xs text-muted-foreground">{testimonial.role}</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              <Avatar className="h-9 w-9 shrink-0 rounded-none">
+                <AvatarImage src={t.avatar || "/placeholder.svg"} alt="" className="object-cover" />
+                <AvatarFallback className="rounded-none text-xs">{initials(t.name)}</AvatarFallback>
+              </Avatar>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-foreground">{t.name}</span>
+                <span className="hud block truncate text-[0.55rem] text-muted-foreground">{t.role}</span>
+              </span>
+            </button>
           ))}
         </div>
       </div>
