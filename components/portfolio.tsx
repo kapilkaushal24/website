@@ -1,194 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Play, ExternalLink, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Play, ExternalLink, X, ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
-
-interface Project {
-  id: string
-  title: string
-  category: string
-  description: string
-  thumbnail: string
-  videoUrl: string
-  tags: string[]
-  client?: string
-}
-
-const projects: Project[] = [
-  {
-    id: "1",
-    title: "Brand Story: Tech Startup",
-    category: "Corporate",
-    description:
-      "A compelling brand narrative showcasing innovation and growth for a leading tech startup. This cinematic piece combines dynamic visuals with powerful storytelling.",
-    thumbnail: "/tech-startup-office-cinematic.jpg",
-    videoUrl: "coming-soon",
-    tags: ["Corporate", "Brand Story", "Cinematic"],
-    client: "TechFlow Inc.",
-  },
-  {
-    id: "2",
-    title: "Epic Gaming Journey: Iceland Quest",
-    category: "YouTube",
-    description:
-      "Embark on an epic gaming journey across Iceland’s breathtaking landscapes, featuring thrilling gameplay highlights from both PC and mobile platforms. Experience cross-platform action, immersive storytelling, and stunning visuals as you conquer challenges and level up in this unique adventure.. Features drone cinematography and immersive storytelling.",
-    thumbnail: "",
-    videoUrl: "https://youtu.be/8ySZ0c-ON6s?si=1Z5UhuB5Omg_HAOt",
-    tags: ["Gaming", "YouTube", "PC", "Mobile"],
-    client: "Adventure Seekers",
-  },
-  {
-    id: "3",
-    title: "Product Launch: Fashion Collection",
-    category: "Commercial",
-    description:
-      "High-end fashion commercial showcasing the latest collection with sophisticated cinematography and elegant transitions.",
-    thumbnail: "/fashion-commercial-luxury.jpg",
-    videoUrl: "coming-soon",
-    tags: ["Fashion", "Commercial", "Luxury"],
-    client: "Elegance Couture",
-  },
-  {
-    id: "4",
-    title: "Music Video: Indie Artist",
-    category: "Music Video",
-    description:
-      "Creative music video with artistic visual effects and color grading that perfectly complements the artist's unique sound.",
-    thumbnail: "/music-video-artistic-lighting.jpg",
-    videoUrl: "coming-soon",
-    tags: ["Music Video", "Creative", "Color Grading"],
-    client: "Luna Rivers",
-  },
-  {
-    id: "5",
-    title: "Social Media: Content Creation",
-    category: "Social Media",
-    description:
-      "Showcasing my personal growth journey on Instagram (@ranveer.vfx) with creative graphics, eye-catching thumbnails, and advanced video editing. Each post highlights my evolving skills and passion for visual storytelling.",
-    thumbnail: "/quiz.jpg",
-    videoUrl: "https://www.instagram.com/reel/DUqNQeoElqx/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-    tags: ["Content", "Social Media", "Reels"],
-    client: "Own",
-  },
-  {
-    id: "6",
-    title: "Documentary: Local Heroes",
-    category: "Documentary",
-    description:
-      "Heartwarming documentary about local community heroes, featuring intimate interviews and compelling narrative structure.",
-    thumbnail: "/documentary-interview-community.jpg",
-    videoUrl: "coming-soon",
-    tags: ["Documentary", "Community", "Storytelling"],
-    client: "City Council",
-  },
-  {
-    id: "7",
-    title: "AI Speaker Series",
-    category: "AI Videos",
-    description:
-      "Professional speaker presentation with AI-generated images and visual effects. Explores the intersection of artificial intelligence and communication.",
-    thumbnail: "/ai_speaker_series.png",
-    videoUrl: "https://drive.google.com/file/d/172fBYGNH6jRMETyKzWDs5XfVFKiGXYFS/preview",
-    tags: ["AI", "Educational", "Speaker"],
-    client: "Own",
-  },
-  {
-    id: "8",
-    title: "3D Tracking Demo",
-    category: "AI Videos",
-    description:
-      "Advanced 3D motion tracking demonstration showcasing cutting-edge visual effects and dimensional tracking capabilities for professional applications.",
-    thumbnail: "/3d_tracking_demo.png",
-    videoUrl: "https://drive.google.com/file/d/1AASFXYqYRE5Bg9egPqRJBhiLss751z9-/preview",
-    tags: ["3D", "Visual Effects", "Motion Tracking"],
-    client: "Own",
-  },
-  {
-    id: "9",
-    title: "Business Shorts",
-    category: "Business Shorts",
-    description:
-      "Engaging short-form content designed for business professionals. Quick, impactful videos perfect for social media and professional presentations.",
-    thumbnail: "/business_shorts.png",
-    videoUrl: "https://drive.google.com/file/d/1TZPb7q-8Nh6Ay0aUGQPcYfAN7GBmg7RI/preview",
-    tags: ["Business", "Short Form", "Professional"],
-    client: "Own",
-  },
-  {
-    id: "10",
-    title: "Stock Market Analysis",
-    category: "Business Shorts",
-    description:
-      "Dynamic short video analyzing stock market trends and financial insights. Perfect for finance professionals and investment enthusiasts.",
-    thumbnail: "/stock_market_analysis.png",
-    videoUrl: "https://drive.google.com/file/d/1h28dXzAlAqbypgbGaDhPOx041rbBCN0j/preview",
-    tags: ["Finance", "Analysis", "Market"],
-    client: "Own",
-  },
-  {
-    id: "11",
-    title: "Short Video Story",
-    category: "Business Shorts",
-    description:
-      "A punchy, fast-moving short film concept built to capture attention quickly while delivering emotion, pacing, and a memorable visual payoff.",
-    thumbnail: "",
-    videoUrl: "https://youtube.com/shorts/hutWUk7ZSAU",
-    tags: ["Short Form", "Brand Story", "Social Video"],
-    client: "Personal Project",
-  },
-  {
-    id: "12",
-    title: "Documentary Story: Human Connection",
-    category: "Documentary",
-    description:
-      "A documentary-style short that captures emotion, real stories, and cinematic portraiture through intimate framing and thoughtful visual rhythm.",
-    thumbnail: "",
-    videoUrl: "https://youtu.be/-FIKT-yX0hI",
-    tags: ["Documentary", "Storytelling", "Human Stories"],
-    client: "Personal Project",
-  },
-]
-
-const categories = ["All", "Corporate", "YouTube", "Commercial", "Music Video", "Social Media", "Documentary", "AI Videos", "Business Shorts"]
-
-const workHistory = [
-  {
-    role: "Video Editor",
-    company: "CityDesk Communication LLP",
-    period: "July 2026 – Present",
-    location: "Mohali, India",
-    description:
-      "Leading video editing and content production for client channels, with a focus on storytelling, channel growth, and publish-ready YouTube delivery.",
-  },
-  {
-    role: "Video Editor & Content Creator",
-    company: "Freelance / YouTube Creator",
-    period: "February 2018 – Present",
-    location: "India",
-    description:
-      "Edited 400+ YouTube videos, managed client channels, and created high-performing gaming and entertainment content that reached millions of viewers, including a 3.4M-view viral edit.",
-  },
-  {
-    role: "Visual Effects Artist",
-    company: "Zee Institute of Creative Arts - ZICA",
-    period: "May 2025 – September 2026",
-    location: "Mohali, India",
-    description:
-      "Training in professional VFX and motion graphics while building hands-on expertise in Adobe Premiere Pro, After Effects, and Photoshop for editing, content, and visual storytelling.",
-  },
-  {
-    role: "Creative Video Editor",
-    company: "Ostello",
-    period: "May 2026 – July 2026",
-    location: "Gurugram, Haryana, India",
-    description:
-      "Created branded visual content and short-form edits that aligned with marketing goals and audience engagement strategies.",
-  },
-]
+import type { Project, WorkItem } from "@/lib/content/types"
 
 function getYouTubeVideoId(url: string) {
   if (!url) return ""
@@ -218,249 +33,301 @@ function getYouTubeVideoId(url: string) {
   return match?.[1] || ""
 }
 
-export function Portfolio() {
+function getSource(url: string) {
+  if (url === "coming-soon") return "In post"
+  if (url.includes("instagram.com")) return "Instagram"
+  if (url.includes("drive.google.com")) return "Drive"
+  if (getYouTubeVideoId(url)) return "YouTube"
+  return "Video"
+}
+
+function getThumbnail(project: Project) {
+  if (project.thumbnail) return project.thumbnail
+  const videoId = getYouTubeVideoId(project.videoUrl)
+  return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : "/placeholder.svg"
+}
+
+function ProjectPlayer({ project }: { project: Project }) {
+  let videoUrl = project.videoUrl
+
+  if (videoUrl === "coming-soon") {
+    return (
+      <div className="relative flex h-full w-full flex-col items-center justify-center gap-3">
+        <img src={getThumbnail(project)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 blur-sm" />
+        <span className="hud relative flex items-center gap-2 text-accent"><span className="rec-dot" aria-hidden="true" /> Rendering</span>
+        <p className="relative text-4xl font-black uppercase tracking-tight text-white">Coming soon</p>
+      </div>
+    )
+  }
+
+  if (videoUrl.includes("instagram.com")) {
+    return (
+      <div className="relative flex h-full w-full flex-col items-center justify-center gap-5">
+        <img src={getThumbnail(project)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <p className="relative text-2xl font-black uppercase text-white">Watch it on Instagram</p>
+        <a
+          href={videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative inline-flex items-center gap-2 bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wider text-accent-foreground"
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" /> Open reel
+        </a>
+      </div>
+    )
+  }
+
+  if (videoUrl.includes("drive.google.com/file")) {
+    return (
+      <div className="relative h-full w-full">
+        <iframe src={videoUrl} title={project.title} allow="autoplay; encrypted-media" allowFullScreen className="h-full w-full" style={{ border: "none" }} />
+        <div className="absolute right-0 top-0 z-50 h-20 w-20 bg-black" aria-hidden="true" />
+      </div>
+    )
+  }
+
+  const youtubeVideoId = getYouTubeVideoId(videoUrl)
+  if (youtubeVideoId) videoUrl = `https://www.youtube.com/embed/${youtubeVideoId}`
+
+  if (videoUrl.includes("youtube.com/embed") || videoUrl.includes("vimeo.com")) {
+    return (
+      <iframe
+        src={videoUrl}
+        title={project.title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="h-full w-full"
+      />
+    )
+  }
+
+  return (
+    <video src={videoUrl} controls controlsList="nodownload" className="h-full w-full bg-black" style={{ objectFit: "contain" }}>
+      Your browser does not support the video tag.
+    </video>
+  )
+}
+
+export function Portfolio({
+  projects,
+  categories: categoryList,
+  workHistory,
+}: {
+  projects: Project[]
+  categories: string[]
+  workHistory: WorkItem[]
+}) {
+  const categories = ["All", ...categoryList.filter((c) => projects.some((p) => p.category === c))]
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const lastTrigger = useRef<HTMLElement | null>(null)
 
   const filteredProjects =
     selectedCategory === "All" ? projects : projects.filter((project) => project.category === selectedCategory)
 
+  const openProject = (project: Project, trigger: HTMLElement) => {
+    lastTrigger.current = trigger
+    setSelectedProject(project)
+  }
+
+  const closeProject = () => {
+    setSelectedProject(null)
+    lastTrigger.current?.focus()
+  }
+
+  useEffect(() => {
+    if (!selectedProject) return
+    closeRef.current?.focus()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeProject()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKey)
+    }
+  }, [selectedProject])
+
   return (
-    <section id="portfolio" className="bg-background py-20 md:py-28">
+    <section id="portfolio" className="relative py-24 md:py-32">
       <div className="site-container">
         {/* Section Header */}
-        <div className="mb-10 flex flex-col justify-between gap-6 md:mb-14 md:flex-row md:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-8 md:mb-16 lg:flex-row lg:items-end">
           <div>
-            <div className="section-kicker mb-4">Selected projects</div>
-            <h2 className="section-title text-balance text-foreground">Featured Work</h2>
+            <div className="section-kicker mb-5">Bin 01 / Selected work</div>
+            <h2 className="section-title text-foreground">
+              Frames that <span className="text-accent">hit</span>
+              <br />
+              <span className="text-outline">different.</span>
+            </h2>
           </div>
-          <p className="max-w-xl text-base leading-7 text-muted-foreground text-pretty">
-            Explore a curated selection of my latest projects, showcasing diverse storytelling approaches and cinematic
-            techniques.
+          <p className="max-w-md text-base leading-7 text-muted-foreground">
+            YouTube edits, brand films, music videos and VFX breakdowns. Pick a clip to play it in the viewer.
           </p>
         </div>
 
         {/* Category Filter */}
-        <div className="mb-8 flex flex-wrap gap-2 border-y border-white/10 py-4">
-          {categories.map((category) => (
-            <Button
-              key={category}
-              variant={selectedCategory === category ? "default" : "outline"}
-              onClick={() => setSelectedCategory(category)}
-              className={cn(
-                "h-9 rounded-full px-4 text-xs font-semibold transition-all duration-200",
-                selectedCategory === category
-                  ? "bg-accent text-accent-foreground hover:bg-accent/90"
-                  : "border-white/10 bg-transparent text-muted-foreground hover:border-accent/50 hover:bg-white/5 hover:text-foreground",
-              )}
-            >
-              {category}
-            </Button>
-          ))}
-        </div>
-
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => {
-            let thumbnailSrc = project.thumbnail
-            if ((!thumbnailSrc || thumbnailSrc === "") && project.videoUrl) {
-              const videoId = getYouTubeVideoId(project.videoUrl)
-              if (videoId) {
-                thumbnailSrc = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-              }
-            }
-            thumbnailSrc = thumbnailSrc || "/placeholder.svg"
+        <div role="group" aria-label="Filter projects by category" className="mb-10 flex gap-1 overflow-x-auto border-b border-white/10 pb-px">
+          {categories.map((category) => {
+            const count = category === "All" ? projects.length : projects.filter((p) => p.category === category).length
+            const isActive = selectedCategory === category
             return (
-              <Card
-                key={project.id}
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                aria-pressed={isActive}
                 className={cn(
-                  "group cursor-pointer overflow-hidden rounded-md border border-white/10 bg-card shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_18px_48px_rgba(0,0,0,0.28)]",
-                  "animate-fade-in-up",
+                  "hud -mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-3 transition-colors duration-200",
+                  isActive ? "border-accent text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
-                style={{ animationDelay: `${index * 100}ms` }}
-                onClick={() => setSelectedProject(project)}
               >
-                <CardContent className="p-0">
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={thumbnailSrc}
-                      alt={project.title}
-                      className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <Button size="icon" className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full">
-                        <Play className="h-6 w-6" />
-                      </Button>
-                    </div>
-                    <Badge className="absolute top-4 left-4 bg-accent text-accent-foreground">{project.category}</Badge>
-                  </div>
-                  <div className="p-5 md:p-6">
-                    <h3 className="mb-2 text-lg font-semibold text-foreground text-balance">{project.title}</h3>
-                    <p className="mb-4 text-sm leading-6 text-muted-foreground text-pretty">
-                      {project.description.substring(0, 100)}...
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
+                {category}
+                <span className={cn("text-[0.6rem]", isActive ? "text-accent" : "text-muted-foreground/60")}>{String(count).padStart(2, "0")}</span>
+              </button>
+            )
           })}
         </div>
 
-        {/* Work History */}
-        <div className="mt-20 border-t border-white/10 pt-12 md:mt-24 md:pt-16">
-          <div className="mb-10 max-w-2xl">
-            <div className="section-kicker mb-4">Career journey</div>
-            <h3 className="section-title text-balance text-foreground">Work History</h3>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            {workHistory.map((item) => (
-              <Card
-                key={`${item.company}-${item.period}`}
-                className="rounded-md border border-white/10 bg-[#111112] shadow-none transition-colors duration-300 hover:border-accent/50"
+        {/* Projects Grid */}
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProjects.map((project, index) => {
+            const thumbnailSrc = getThumbnail(project)
+            const isComingSoon = project.videoUrl === "coming-soon"
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={(e) => openProject(project, e.currentTarget)}
+                className="clip-card group animate-fade-in-up cursor-pointer text-left focus-visible:outline-offset-8"
+                style={{ animationDelay: `${index * 70}ms` }}
+                aria-label={`Play ${project.title}`}
               >
-                <CardContent className="p-6">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <Badge className="bg-accent text-accent-foreground">{item.period}</Badge>
-                    <span className="text-xs uppercase tracking-[0.12em] text-muted-foreground">{item.location}</span>
+                <div className="clip-thumb viewfinder relative aspect-video overflow-hidden border border-white/10 bg-black transition-colors duration-300 group-hover:border-accent/70">
+                  <img src={thumbnailSrc} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={thumbnailSrc} alt="" aria-hidden="true" loading="lazy" className="rgb-split absolute inset-0 h-full w-full translate-x-[4px] object-cover mix-blend-screen [filter:sepia(1)_saturate(6)_hue-rotate(300deg)]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
+                  <span className="vf-corner tl" /><span className="vf-corner br" />
+
+                  <div className="hud absolute left-4 top-4 z-[3] flex items-center gap-2 text-[0.6rem] text-white">
+                    CLIP {String(projects.indexOf(project) + 1).padStart(2, "0")}
+                  </div>
+                  <div className={cn("hud absolute right-4 top-4 z-[3] px-2 py-1 text-[0.58rem]", isComingSoon ? "bg-white/10 text-white/80 backdrop-blur" : "bg-accent text-accent-foreground")}>
+                    {getSource(project.videoUrl)}
                   </div>
 
-                  <h4 className="mb-2 text-xl font-semibold text-foreground">{item.role}</h4>
-                  <p className="mb-4 text-base font-medium text-accent">{item.company}</p>
-                  <p className="text-sm leading-6 text-muted-foreground text-pretty">{item.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  <div className="absolute inset-0 z-[3] flex items-center justify-center">
+                    <span className="flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-accent text-accent-foreground opacity-0 shadow-[0_0_40px_rgb(255_46_99/60%)] transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
+                      <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  {/* Scrub bar */}
+                  <div className="absolute inset-x-0 bottom-0 z-[3] h-[3px] bg-white/10">
+                    <div className="scrub h-full bg-accent" />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="hud mb-2 text-[0.6rem] text-accent">{project.category}</div>
+                    <h3 className="text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-accent">{project.title}</h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{project.description}</p>
+                  </div>
+                  <ArrowUpRight className="mt-6 h-5 w-5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                </div>
+              </button>
+            )
+          })}
         </div>
 
-        {/* Project Modal */}
-        {selectedProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-            <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-md border border-white/10 bg-card shadow-2xl">
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-6 border-b border-border">
-                <h3 className="text-2xl font-bold text-foreground">{selectedProject.title}</h3>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="hover:bg-destructive/10 text-destructive"
-                  onClick={() => setSelectedProject(null)}
-                >
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
+        {/* Work History as an edit timeline */}
+        <div className="mt-28 md:mt-36">
+          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <div className="section-kicker mb-5">Bin 02 / Career timeline</div>
+              <h3 className="section-title text-foreground">
+                The <span className="text-outline">edit</span> so far
+              </h3>
+            </div>
+            <p className="hud text-muted-foreground">{workHistory.length} sequences</p>
+          </div>
 
-              {/* Video Player Section */}
-              <div className="relative">
-                <div className="aspect-video bg-black flex items-center justify-center video-player-container">
-                  {/* Video Player */}
-                  {(() => {
-                    let videoUrl = selectedProject.videoUrl
-
-                    if (videoUrl === "coming-soon") {
-                      return (
-                        <div className="flex h-full w-full flex-col items-center justify-center">
-                          <p className="text-4xl font-bold text-white">Coming Soon</p>
-                        </div>
-                      )
-                    }
-
-                    if (videoUrl.includes("instagram.com")) {
-                      return (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-4">
-                          <p className="text-2xl font-bold text-white">View on Instagram</p>
-                          <a
-                            href={videoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
-                          >
-                            <ExternalLink className="h-5 w-5" />
-                            Open Reel
-                          </a>
-                        </div>
-                      )
-                    }
-
-                    if (videoUrl.includes("drive.google.com/file")) {
-                      return (
-                        <div className="relative h-full w-full">
-                          <iframe
-                            src={videoUrl}
-                            title={selectedProject.title}
-                            allow="autoplay; encrypted-media"
-                            allowFullScreen
-                            className="h-full w-full"
-                            style={{ border: "none" }}
-                          />
-                          <div className="absolute right-0 top-0 h-20 w-20" style={{ pointerEvents: "auto", background: "rgb(0, 0, 0)", zIndex: 50 }} />
-                        </div>
-                      )
-                    }
-
-                    const youtubeVideoId = getYouTubeVideoId(videoUrl)
-                    if (youtubeVideoId) {
-                      videoUrl = `https://www.youtube.com/embed/${youtubeVideoId}`
-                    }
-
-                    if (videoUrl.includes("youtube.com/embed") || videoUrl.includes("vimeo.com")) {
-                      return (
-                        <iframe
-                          src={videoUrl}
-                          title={selectedProject.title}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="h-full w-full"
-                        />
-                      )
-                    }
-
-                    return (
-                      <video
-                        src={videoUrl}
-                        controls
-                        controlsList="nodownload"
-                        className="h-full w-full bg-black"
-                        style={{ objectFit: "contain" }}
-                      >
-                        Your browser does not support the video tag.
-                      </video>
-                    )
-                  })()}
+          <ol className="relative border-l border-white/10 md:ml-[11rem]">
+            {workHistory.map((item, i) => (
+              <li key={item.id} className="group relative pb-12 pl-8 last:pb-0 md:pl-12">
+                <span className="absolute -left-[7px] top-1.5 h-3.5 w-3.5 rotate-45 border-2 border-accent bg-background transition-colors group-hover:bg-accent" aria-hidden="true" />
+                <div className="hud mb-3 text-[0.62rem] text-accent md:absolute md:-left-[11rem] md:top-1 md:mb-0 md:w-[9.5rem] md:text-right">
+                  {item.period}
                 </div>
-              </div>
-
-              {/* Content Section */}
-              <div className="p-8">
-                <div className="flex items-start justify-between mb-6">
-                  <div>
-                    {selectedProject.client && (
-                      <p className="text-muted-foreground mb-2">Client: {selectedProject.client}</p>
-                    )}
+                <div className="panel p-6 transition-colors duration-300 group-hover:border-accent/40 md:p-7">
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="text-xl font-extrabold uppercase tracking-tight text-foreground">{item.role}</h4>
+                    <span className="hud text-[0.6rem] text-muted-foreground">SEQ_{String(i + 1).padStart(2, "0")} · {item.location}</span>
                   </div>
-                  <Badge className="bg-accent text-accent-foreground">{selectedProject.category}</Badge>
+                  <p className="mb-3 font-semibold text-[var(--vfx-cyan)]">{item.company}</p>
+                  <p className="text-sm leading-6 text-muted-foreground">{item.description}</p>
                 </div>
-                <p className="text-muted-foreground mb-6 text-pretty">{selectedProject.description}</p>
-                <div className="flex flex-wrap gap-2 mb-6">
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      {/* Project Modal / Viewer */}
+      {selectedProject && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-3 backdrop-blur-md sm:p-6" onClick={closeProject}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-dialog-title"
+            className="panel max-h-[92vh] w-full max-w-5xl overflow-y-auto shadow-[0_40px_140px_-20px_rgb(255_46_99/30%)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
+              <div className="hud flex items-center gap-2 text-[0.62rem] text-muted-foreground">
+                <span className="rec-dot" aria-hidden="true" /> Viewer · {selectedProject.category}
+              </div>
+              <button
+                ref={closeRef}
+                onClick={closeProject}
+                className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/15 text-foreground transition-colors hover:border-accent hover:text-accent"
+                aria-label="Close viewer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="video-player-container aspect-video bg-black">
+              <ProjectPlayer project={selectedProject} />
+            </div>
+
+            <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:p-8">
+              <div>
+                <h3 id="project-dialog-title" className="mb-3 text-2xl font-black uppercase tracking-tight text-foreground md:text-3xl">
+                  {selectedProject.title}
+                </h3>
+                <p className="max-w-2xl leading-7 text-muted-foreground">{selectedProject.description}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
                   {selectedProject.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
+                    <span key={tag} className="hud border border-white/10 px-2.5 py-1.5 text-[0.6rem] text-muted-foreground">
                       {tag}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </div>
+              {selectedProject.client && (
+                <div className="hud text-[0.62rem] text-muted-foreground md:text-right">
+                  Client
+                  <div className="mt-1 text-sm normal-case tracking-normal text-foreground">{selectedProject.client}</div>
+                </div>
+              )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -1,16 +1,17 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
 import { ArrowUpRight, Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { scrollToSection } from "@/lib/scroll"
+import { Timecode } from "@/components/timecode"
 
 const navigationLinks = [
   { name: "Home", id: "hero" },
-  { name: "About", id: "about" },
+  { name: "Work", id: "portfolio" },
   { name: "Services", id: "services" },
-  { name: "Works", id: "portfolio" },
-  { name: "Blog", id: "blog", hidden: true },
+  { name: "About", id: "about" },
+  { name: "Reviews", id: "testimonials" },
   { name: "Contact", id: "contact" },
 ]
 
@@ -21,94 +22,92 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-
+      setIsScrolled(window.scrollY > 40)
+      let current = "hero"
       for (const item of navigationLinks) {
-        if (item.hidden) continue
         const section = document.getElementById(item.id)
-        if (section && section.getBoundingClientRect().top <= 120) {
-          setActiveSection(item.id)
-        }
+        if (section && section.getBoundingClientRect().top <= 140) current = item.id
       }
+      setActiveSection(current)
     }
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
     handleScroll()
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      const offset = 80; // Account for fixed navbar height
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - offset;
-      
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth"
-      })
-      setIsMobileMenuOpen(false)
-    }
+  const go = (id: string) => {
+    scrollToSection(id)
+    setIsMobileMenuOpen(false)
   }
 
   return (
-    <nav className={cn("fixed inset-x-0 top-0 z-50 border-b border-white/5 transition-colors duration-300", isScrolled ? "bg-[#141414]/95 backdrop-blur-xl" : "bg-[#1b1b1b] backdrop-blur-md")}>
-      <div className="site-container flex h-[108px] items-center justify-between gap-4">
-        <button onClick={() => scrollToSection("hero")} className="flex shrink-0 items-center gap-2.5 text-foreground" aria-label="ranveer.vfx home">
-          <span className="brand-mark h-10 w-10" aria-hidden="true"><span /></span>
-          <span className="text-xl font-bold">ranveer<span className="text-accent">.vfx</span></span>
+    <nav
+      aria-label="Main"
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300",
+        isScrolled ? "border-white/10 bg-[#07070a]/85 backdrop-blur-xl" : "border-transparent bg-transparent",
+      )}
+    >
+      <div className="site-container flex h-[72px] items-center justify-between gap-4">
+        <button onClick={() => go("hero")} className="group flex shrink-0 cursor-pointer items-center gap-3" aria-label="ranveer.vfx, back to top">
+          <span className="relative flex h-9 w-9 items-center justify-center border border-white/20 bg-white/[0.03]" aria-hidden="true">
+            <span className="rec-dot" />
+          </span>
+          <span className="text-lg font-extrabold uppercase tracking-tight text-foreground">
+            Ranveer<span className="text-accent">.vfx</span>
+          </span>
         </button>
 
-        <div className="hidden items-center gap-8 lg:flex lg:gap-10">
-          {navigationLinks.map((item) => (
+        <div className="hidden items-center gap-7 lg:flex">
+          {navigationLinks.map((item, i) => (
             <button
               key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              hidden={item.hidden || undefined}
-              aria-hidden={item.hidden || undefined}
-              tabIndex={item.hidden ? -1 : 0}
-              className={cn("nav-link py-2 text-xs font-semibold uppercase tracking-[0.12em]", activeSection === item.id && "nav-link-active", item.hidden && "hidden")}
+              onClick={() => go(item.id)}
+              aria-current={activeSection === item.id ? "true" : undefined}
+              className={cn("nav-link hud flex cursor-pointer items-center gap-1.5 py-2", activeSection === item.id && "nav-link-active")}
             >
+              <span className="nav-index text-muted-foreground/60">{String(i).padStart(2, "0")}</span>
               {item.name}
             </button>
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Button onClick={() => scrollToSection("contact")} className="hidden h-11 rounded-full border border-accent bg-transparent px-5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-none hover:bg-accent hover:text-accent-foreground sm:inline-flex">
-            Let&apos;s Talk <span className="ml-1.5 h-2 w-2 rounded-full bg-accent" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-foreground hover:bg-white/10 hover:text-accent lg:hidden"
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="hud hidden items-center gap-2 border border-white/10 px-3 py-2 text-muted-foreground xl:flex" aria-hidden="true">
+            <span className="text-accent">TC</span>
+            <Timecode />
+          </div>
+          <button
+            onClick={() => go("contact")}
+            className="hud hidden h-10 cursor-pointer items-center gap-2 bg-accent px-4 font-bold text-accent-foreground transition-transform duration-200 hover:-translate-y-0.5 sm:inline-flex"
+          >
+            Let&apos;s Talk <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            className="flex h-11 w-11 cursor-pointer items-center justify-center border border-white/15 text-foreground transition-colors hover:border-accent hover:text-accent lg:hidden"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
+          </button>
         </div>
       </div>
 
       {isMobileMenuOpen && (
-        <div className="border-t border-white/10 bg-background px-4 pb-5 pt-3 lg:hidden">
+        <div id="mobile-menu" className="border-t border-white/10 bg-[#07070a]/95 pb-6 pt-2 backdrop-blur-xl lg:hidden">
           <div className="site-container flex flex-col">
-            {navigationLinks.map((item) => (
+            {navigationLinks.map((item, i) => (
               <button
                 key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                hidden={item.hidden || undefined}
-                aria-hidden={item.hidden || undefined}
-                tabIndex={item.hidden ? -1 : 0}
-                className={cn("border-b border-white/5 py-3 text-left text-sm font-medium uppercase tracking-wider text-foreground", item.hidden && "hidden")}
+                onClick={() => go(item.id)}
+                className="flex cursor-pointer items-baseline gap-3 border-b border-white/5 py-4 text-left text-2xl font-extrabold uppercase tracking-tight text-foreground"
               >
+                <span className="hud text-accent">{String(i).padStart(2, "0")}</span>
                 {item.name}
               </button>
             ))}
-            <button onClick={() => scrollToSection("contact")} className="mt-4 flex items-center gap-2 self-start text-sm font-semibold uppercase text-accent">
-              Let&apos;s Talk <ArrowUpRight className="h-4 w-4" />
-            </button>
           </div>
         </div>
       )}

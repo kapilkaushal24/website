@@ -1,136 +1,89 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Award, Users, Clock, Star } from "lucide-react"
+import { Icon } from "@/lib/content/icons"
+import type { PortfolioContent } from "@/lib/content/types"
 
-const stats = [
-  { icon: <Award className="h-6 w-6" />, value: "150+", label: "Projects Completed" },
-  { icon: <Users className="h-6 w-6" />, value: "80+", label: "Happy Clients" },
-  { icon: <Clock className="h-6 w-6" />, value: "5+", label: "Years Experience" },
-  { icon: <Star className="h-6 w-6" />, value: "4.9", label: "Average Rating" },
-]
-
-const skills = [
-  "Adobe Premiere Pro",
-  "After Effects",
-  "DaVinci Resolve",
-  "Final Cut Pro",
-  "Color Grading",
-  "Motion Graphics",
-  "Sound Design",
-  "Storytelling",
-  "Cinematography",
-  "Project Management",
-  "VFX",
-]
-
-export function About() {
+export function About({ about }: { about: PortfolioContent["about"] }) {
+  const words = about.title.trim().split(" ")
+  const lastWord = words.pop() ?? ""
+  const { stats, skills } = about
   return (
-    <section id="about" className="bg-background py-20 md:py-28">
-      <div className="site-container">
-        {/* Section Header */}
-        <div className="mb-12 max-w-3xl md:mb-16">
-          <div className="section-kicker mb-4">The editor behind the frame</div>
-          <h2 className="section-title mb-5 text-balance text-foreground">About Ranveer Kaushal</h2>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground text-pretty">
-            Passionate storyteller and aspiring VFX artist with a keen eye for cinematic detail and a commitment to
-            bringing your vision to life.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          {/* Left Column - Image */}
-          <div className="relative">
-            <div className="relative overflow-hidden rounded-md border border-white/10 bg-[#151516] p-2 shadow-2xl">
-              <img
-                src="/Ranveer-AI.png"
-                alt="Ranveer Kaushal - Professional Video Editor & VFX Artist"
-                className="h-[30rem] w-full rounded-sm object-cover object-top sm:h-[38rem]"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
-            </div>
-
-            {/* Floating Stats Cards */}
-            <div className="absolute -bottom-5 right-4 grid grid-cols-2 gap-2 sm:-right-5 sm:bottom-6 sm:gap-3">
-              {stats.slice(0, 2).map((stat, index) => (
-                  <Card key={stat.label} className="rounded-sm border border-white/10 bg-[#111112]/95 shadow-xl backdrop-blur">
-                  <CardContent className="p-3 text-center sm:p-4">
-                    <div className="mb-2 flex items-center justify-center text-accent">{stat.icon}</div>
-                    <div className="text-xl font-bold text-foreground sm:text-2xl">{stat.value}</div>
-                    <div className="text-[0.65rem] text-muted-foreground sm:text-xs">{stat.label}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Column - Content */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="mb-4 text-2xl font-bold text-foreground text-balance">
-                Crafting Visual Stories That Resonate
-              </h3>
-              <div className="space-y-4 text-muted-foreground text-pretty">
-                <p>
-                  Currently pursuing a VFX Diploma at ZICA (1.5 years ongoing), I specialize in transforming raw footage
-                  into compelling visual narratives. My journey began with a passion for storytelling and has evolved
-                  into a professional craft that combines technical expertise with creative vision in both video editing
-                  and visual effects.
-                </p>
-                <p>
-                  I believe that every project, whether it's YouTube content, social media videos, or cinematic pieces,
-                  deserves meticulous attention to detail. My approach focuses on understanding your unique story and
-                  translating it into visuals that not only look stunning but also connect with your audience on an
-                  emotional level.
-                </p>
-                <p>
-                  From color grading that sets the perfect mood to seamless VFX integration that enhances the narrative,
-                  I ensure every element serves the greater story. My goal is to exceed your expectations while
-                  delivering projects on time and within budget.
-                </p>
+    <section id="about" className="relative overflow-hidden py-24 md:py-32">
+      <div className="glow-pink pointer-events-none absolute -right-60 top-20 h-[40rem] w-[40rem]" aria-hidden="true" />
+      <div className="site-container relative">
+        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
+          {/* Portrait in a viewfinder */}
+          <div className="lg:sticky lg:top-28">
+            <div className="panel p-2">
+              <div className="hud flex items-center justify-between px-2 pb-2 pt-1 text-[0.6rem] text-muted-foreground">
+                <span className="flex items-center gap-2"><span className="rec-dot" aria-hidden="true" /> CAM A · Subject</span>
+                <span>85mm · ƒ/1.8</span>
+              </div>
+              <div className="viewfinder scanlines relative aspect-[4/5] overflow-hidden bg-black">
+                <img
+                  src={about.portrait || "/placeholder-user.jpg"}
+                  alt={`Portrait of ${about.name}`}
+                  className="h-full w-full object-cover object-top grayscale-[35%] contrast-[1.08]"
+                />
+                <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#07070a] via-transparent to-transparent" aria-hidden="true" />
+                <span className="vf-corner tl" /><span className="vf-corner tr" /><span className="vf-corner bl" /><span className="vf-corner br" />
+                <span className="track-box left-[33%] top-[26%] h-[30%] w-[34%]" data-label="FACE · 98.4%" aria-hidden="true" />
+                <div className="absolute bottom-6 left-6 right-6 z-[3]">
+                  <div className="hud text-[0.6rem] text-[var(--vfx-cyan)]">Talent</div>
+                  <div className="text-3xl font-black uppercase tracking-tight text-white">{about.name}</div>
+                  <div className="hud mt-1 text-[0.6rem] text-white/70">{about.subtitle}</div>
+                </div>
               </div>
             </div>
 
-            {/* Skills */}
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4">Technical Expertise</h4>
-              <div className="flex flex-wrap gap-2">
+            <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {stats.map((stat) => (
+                <div key={stat.label} className="panel flex flex-col p-4">
+                  <dt className="hud order-2 mt-1 text-[0.55rem] text-muted-foreground">{stat.label}</dt>
+                  <dd className="flex items-center gap-2 text-2xl font-black text-foreground">
+                    <span className="text-accent [&_svg]:h-4 [&_svg]:w-4" aria-hidden="true"><Icon name={stat.icon} /></span>
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Story */}
+          <div>
+            <div className="section-kicker mb-5">Behind the cut / About</div>
+            <h2 className="section-title mb-10 text-foreground">
+              {words.join(" ")} <span className="text-accent">{lastWord}</span>
+            </h2>
+
+            <div className="space-y-5 text-base leading-8 text-muted-foreground md:text-lg">
+              {about.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+
+            <div className="mt-12">
+              <h3 className="hud mb-5 text-muted-foreground">Toolkit &amp; disciplines</h3>
+              <ul className="flex flex-wrap gap-2">
                 {skills.map((skill) => (
-                  <Badge key={skill} variant="secondary" className="px-3 py-1">
+                  <li
+                    key={skill}
+                    className="border border-white/10 bg-white/[0.02] px-3.5 py-2 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-accent/60 hover:text-accent"
+                  >
                     {skill}
-                  </Badge>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            {/* Additional Stats */}
-              <div className="grid grid-cols-2 gap-3">
-              {stats.slice(2).map((stat) => (
-                  <Card key={stat.label} className="rounded-sm border border-white/10 bg-[#151516] shadow-none">
-                  <CardContent className="p-4 text-center">
-                    <div className="flex items-center justify-center mb-2 text-accent">{stat.icon}</div>
-                    <div className="text-xl font-bold text-foreground">{stat.value}</div>
-                    <div className="text-sm text-muted-foreground">{stat.label}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Philosophy Section */}
-        <div className="mt-16 border-t border-white/10 pt-12 md:mt-20 md:pt-16">
-          <div className="mx-auto max-w-4xl text-center">
-              <h3 className="mb-6 text-2xl font-bold text-foreground text-balance">My Creative Philosophy</h3>
-              <blockquote className="mx-auto max-w-3xl text-lg italic leading-8 text-muted-foreground text-pretty">
-                "Every frame tells a story, every cut has purpose, and every project is an opportunity to create
-                something extraordinary. I don't just edit videos—I craft experiences that leave lasting impressions."
+            <figure className="mt-14 border-l-2 border-accent pl-6">
+              <blockquote className="text-2xl font-bold leading-snug tracking-tight text-foreground md:text-3xl">
+                &ldquo;{about.quote}&rdquo;
               </blockquote>
-              <div className="mt-6">
-                <div className="text-accent font-semibold">Ranveer Kaushal</div>
-                <div className="text-sm text-muted-foreground">Video Editor & Aspiring VFX Artist</div>
-              </div>
+              <figcaption className="hud mt-5 text-muted-foreground">
+                <span className="text-accent">{about.name}</span> · Director&apos;s note
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>

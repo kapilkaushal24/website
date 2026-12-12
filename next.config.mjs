@@ -9,6 +9,14 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    // Content is read from disk at runtime by the admin routes; make sure it ships with them.
+    outputFileTracingIncludes: {
+      "/": ["./content/**/*"],
+      "/admin": ["./content/**/*"],
+      "/admin/api/**/*": ["./content/**/*"],
+    },
+  },
 }
 
 export default nextConfig

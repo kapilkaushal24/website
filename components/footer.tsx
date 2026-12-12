@@ -1,17 +1,12 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { Instagram, Youtube, Linkedin, Twitter, Mail, Phone, MapPin, ArrowUp } from "lucide-react"
-
-const socialLinks = [
-  { icon: <Instagram className="h-5 w-5" />, href: "https://www.instagram.com/ranveer.vfx", label: "Instagram" },
-  { icon: <Youtube className="h-5 w-5" />, href: "https://www.youtube.com/@toggaming007", label: "YouTube" },
-  { icon: <Linkedin className="h-5 w-5" />, href: "https://www.linkedin.com/in/ranveer-kaushal/", label: "LinkedIn" },
-  { icon: <Twitter className="h-5 w-5" />, href: "https://x.com/ranveerkaushall", label: "Twitter" },
-]
+import { scrollToSection } from "@/lib/scroll"
+import { Mail, Phone, MapPin, ArrowUp, ArrowUpRight } from "lucide-react"
+import { Icon, SOCIAL_ICONS } from "@/lib/content/icons"
+import type { PortfolioContent } from "@/lib/content/types"
 
 const quickLinks = [
-  { label: "Home", href: "#home" },
+  { label: "Home", href: "#hero" },
   { label: "Portfolio", href: "#portfolio" },
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
@@ -19,43 +14,43 @@ const quickLinks = [
   { label: "Contact", href: "#contact" },
 ]
 
-const services = [
-  "YouTube Editing",
-  "Short-form Content",
-  "Corporate Videos",
-  "Cinematic Storytelling",
-  "Color Grading",
-  "Motion Graphics",
-]
-
-export function Footer() {
+export function Footer({ contact, services }: { contact: PortfolioContent["contact"]; services: string[] }) {
+  const socialLinks = contact.socials
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  const scrollToSection = (href: string) => {
-    const element = document.getElementById(href.replace("#", ""))
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-    }
-  }
-
   return (
-    <footer className="border-t border-white/10 bg-[#101011]">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#050507]">
       <div className="site-container">
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {/* Brand Section */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center space-x-2 mb-4">
-              <span className="brand-mark" aria-hidden="true"><span /></span>
-              <span className="text-xl font-bold text-foreground">ranveer<span className="text-accent">.vfx</span></span>
+        {/* Big end-card CTA */}
+        <div className="border-b border-white/10 py-16 md:py-24">
+          <div className="hud mb-6 flex items-center gap-2 text-muted-foreground">
+            <span className="rec-dot" aria-hidden="true" /> Available for new projects
+          </div>
+          <button
+            onClick={() => scrollToSection("contact")}
+            className="group block cursor-pointer text-left"
+            aria-label="Start a project, go to the contact form"
+          >
+            <span className="block text-[clamp(3rem,11vw,10rem)] font-black uppercase leading-[0.85] tracking-[-0.05em] text-foreground transition-colors group-hover:text-accent">
+              Roll camera.
+            </span>
+            <span className="text-outline mt-2 flex items-center gap-4 text-[clamp(3rem,11vw,10rem)] font-black uppercase leading-[0.85] tracking-[-0.05em]">
+              Let&apos;s talk
+              <ArrowUpRight className="h-[0.7em] w-[0.7em] text-accent transition-transform duration-300 group-hover:-translate-y-2 group-hover:translate-x-2" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-8">
+          <div>
+            <div className="mb-4 text-xl font-extrabold uppercase tracking-tight text-foreground">
+              Ranveer<span className="text-accent">.vfx</span>
             </div>
-            <p className="text-muted-foreground mb-6 text-pretty">
-              Professional video editor and aspiring VFX artist crafting compelling visual stories that resonate with
-              audiences and drive results.
+            <p className="mb-6 max-w-xs text-sm leading-6 text-muted-foreground">
+              Video editor and VFX artist cutting stories that people watch to the end.
             </p>
-            <h3 className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Follow My Work</h3>
             <div className="flex flex-wrap gap-2">
               {socialLinks.map((social) => (
                 <a
@@ -63,24 +58,23 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-transparent text-muted-foreground transition-all duration-200 hover:border-accent/60 hover:bg-accent/10 hover:text-accent"
+                  className="flex h-11 w-11 items-center justify-center border border-white/10 text-muted-foreground transition-colors duration-200 hover:border-accent hover:text-accent"
                   aria-label={social.label}
                 >
-                  {social.icon}
+                  <Icon name={social.platform} set={SOCIAL_ICONS} className="h-5 w-5" />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-4">Quick Links</h3>
+            <h3 className="hud mb-5 text-muted-foreground">Navigate</h3>
             <ul className="space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.label}>
                   <button
                     onClick={() => scrollToSection(link.href)}
-                    className="text-muted-foreground hover:text-accent transition-colors duration-200 text-left cursor-pointer"
+                    className="cursor-pointer text-left text-foreground transition-colors duration-200 hover:text-accent"
                   >
                     {link.label}
                   </button>
@@ -89,68 +83,44 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Services */}
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-4">Services</h3>
+            <h3 className="hud mb-5 text-muted-foreground">Services</h3>
             <ul className="space-y-3">
               {services.map((service) => (
-                <li key={service} className="text-muted-foreground">
+                <li key={service} className="text-foreground/80">
                   {service}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-4">Get In Touch</h3>
+            <h3 className="hud mb-5 text-muted-foreground">Contact</h3>
             <div className="space-y-1">
-              <a
-                href="mailto:ranveerwork007@gmail.com"
-                className="flex items-center gap-3 border-b border-white/5 py-3 text-sm text-muted-foreground transition-colors duration-200 hover:text-accent"
-              >
-                <Mail className="h-4 w-4" />
-                <span>ranveerwork007@gmail.com</span>
+              <a href={`mailto:${contact.email}`} className="flex items-center gap-3 border-b border-white/5 py-3 text-sm text-foreground/80 transition-colors hover:text-accent">
+                <Mail className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span className="break-all">{contact.email}</span>
               </a>
-              <a
-                href="tel:+918091783736"
-                className="flex items-center gap-3 border-b border-white/5 py-3 text-sm text-muted-foreground transition-colors duration-200 hover:text-accent"
-              >
-                <Phone className="h-4 w-4" />
-                <span>+91 80917 83736</span>
+              <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className="flex items-center gap-3 border-b border-white/5 py-3 text-sm text-foreground/80 transition-colors hover:text-accent">
+                <Phone className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span>{contact.phone}</span>
               </a>
-              <div className="flex items-center gap-3 py-3 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 text-accent" /> Chandigarh, India
+              <div className="flex items-center gap-3 py-3 text-sm text-foreground/80">
+                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" /> {contact.location}
               </div>
             </div>
-
-            <Button
-              onClick={() => scrollToSection("#contact")}
-              className="mt-4 h-11 rounded-full bg-accent px-5 text-xs font-bold uppercase tracking-wide text-accent-foreground hover:bg-accent/90"
-            >
-              Start Project
-            </Button>
           </div>
         </div>
 
-        {/* Bottom Footer */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 md:flex-row">
-          <div className="text-muted-foreground text-sm mb-4 md:mb-0">
-            © {new Date().getFullYear()} Ranveer Kaushal. All rights reserved. Crafted with passion for visual storytelling.
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <div className="text-muted-foreground text-sm">Available for new projects</div>
-            <Button
-              onClick={scrollToTop}
-              variant="outline"
-              size="sm"
-              className="border-border/50 hover:bg-accent hover:text-accent-foreground hover:border-accent bg-transparent"
-              aria-label="Back to top"
-            >
-              <ArrowUp className="h-4 w-4" />
-            </Button>
-          </div>
+        <div className="hud flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 text-[0.62rem] text-muted-foreground md:flex-row md:items-center">
+          <div>© {new Date().getFullYear()} Ranveer Kaushal · All frames reserved</div>
+          <button
+            onClick={scrollToTop}
+            className="flex cursor-pointer items-center gap-2 border border-white/10 px-3 py-2 transition-colors hover:border-accent hover:text-accent"
+            aria-label="Back to top"
+          >
+            Back to top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </footer>
