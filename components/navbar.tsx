@@ -9,6 +9,7 @@ import { Timecode } from "@/components/timecode"
 const navigationLinks = [
   { name: "Home", id: "hero" },
   { name: "Work", id: "portfolio" },
+  { name: "Lab", id: "lab" },
   { name: "Services", id: "services" },
   { name: "About", id: "about" },
   { name: "Reviews", id: "testimonials" },

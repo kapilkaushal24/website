@@ -1,0 +1,541 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Ranveer Kaushal · Showreel 2026 (made in code)</title>
+<style>
+@font-face{font-family:G;src:url(fonts/Geist-Black.woff2);font-weight:900}
+@font-face{font-family:G;src:url(fonts/Geist-Bold.woff2);font-weight:700}
+@font-face{font-family:G;src:url(fonts/Geist-Medium.woff2);font-weight:500}
+@font-face{font-family:M;src:url(fonts/GeistMono-Regular.woff2);font-weight:400}
+@font-face{font-family:M;src:url(fonts/GeistMono-Bold.woff2);font-weight:700}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Showreel + motion-lab loops for Ranveer Kaushal's portfolio.
+// Built on Lemo-Opuscar's page contract (window.READY / render(t) / DUR) and rendered with its core/render/video.mjs.
+// ?mode=reel (default, 32 s, the full showreel) or ?mode=loop&scene=<name> (6 s loop for a portfolio card).
+import { clamp, lerp, seg, eo, eio, ei, back, mulberry, hash, vnoise, TAU } from '/core/lib.js';
+
+const Q = new URLSearchParams(location.search);
+const MODE = Q.get('mode') || 'reel';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = innerWidth, H = innerHeight; cv.width = W; cv.height = H;
+const S = W / 1920;                         // everything is drawn in a 1920x1080 design space
+const PINK = '#ff2e63', CYAN = '#22d3ee', BG = '#07070a', WHITE = '#f4f4f6', AMBER = '#ffb547';
+const FPS = 30;
+
+// ---------- assets ----------
+const IMGS = { music: 'music-video-artistic-lighting.jpg', fashion: 'fashion-commercial-luxury.jpg', iceland: 'iceland-landscape-cinematic-drone.jpg',
+  ai: 'ai_speaker_series.png', tech: 'tech-startup-office-cinematic.jpg', fitness: 'fitness-gym-workout-dynamic.jpg',
+  doc: 'documentary-interview-community.jpg', track: '3d_tracking_demo.png' };
+const IM = {};
+const loadImg = (k, f) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IM[k] = i; res(); }; i.onerror = rej; i.src = 'img/' + f; });
+
+// ---------- helpers ----------
+const font = (size, weight = 900, fam = 'G') => `${weight} ${size}px ${fam}`;
+function text(s, x, y, { size = 40, weight = 900, fam = 'G', color = WHITE, align = 'left', base = 'alphabetic', ls = 0, alpha = 1, stroke = 0 } = {}) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.font = font(size, weight, fam); ctx.textAlign = align; ctx.textBaseline = base;
+  ctx.letterSpacing = ls + 'px';
+  if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+  else { ctx.fillStyle = color; ctx.fillText(s, x, y); }
+  ctx.restore();
+}
+function measure(s, size, weight = 900, fam = 'G', ls = 0) { ctx.save(); ctx.font = font(size, weight, fam); ctx.letterSpacing = ls + 'px'; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+function cover(im, x, y, w, h, zoom = 1, ox = 0, oy = 0, filter = 'none') {
+  const r = Math.max(w / im.width, h / im.height) * zoom, iw = im.width * r, ih = im.height * r;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = filter;
+  ctx.drawImage(im, x + (w - iw) / 2 + ox, y + (h - ih) / 2 + oy, iw, ih); ctx.restore();
+}
+function rect(x, y, w, h, c, a = 1) { ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = c; ctx.fillRect(x, y, w, h); ctx.restore(); }
+function vignette(a = .55) {
+  const g = ctx.createRadialGradient(960, 540, 300, 960, 540, 1150); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
+}
+function grid(a = .05, step = 80) {
+  ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = 0; x <= 1920; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, 1080); }
+  for (let y = 0; y <= 1080; y += step) { ctx.moveTo(0, y); ctx.lineTo(1920, y); }
+  ctx.stroke(); ctx.restore();
+}
+function recDot(x, y, t, r = 9) { ctx.save(); ctx.fillStyle = PINK; ctx.globalAlpha = (Math.floor(t * 2) % 2) ? .35 : 1; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); }
+const tc = (sec, fps = 24) => { const f = Math.floor(sec * fps); const p = n => String(n).padStart(2, '0'); return `${p(Math.floor(f / fps / 3600))}:${p(Math.floor(f / fps / 60) % 60)}:${p(Math.floor(f / fps) % 60)}:${p(f % fps)}`; };
+function corners(x, y, w, h, len = 34, c = WHITE, lw = 3, a = .9) {
+  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.globalAlpha *= a; ctx.beginPath();
+  ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+  ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+  ctx.moveTo(x + w, y + h - len); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - len, y + h);
+  ctx.moveTo(x + len, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - len); ctx.stroke(); ctx.restore();
+}
+function chip(s, x, y, { bg = PINK, fg = '#0a0a0a', size = 22, align = 'left' } = {}) {
+  const w = measure(s, size, 700, 'M', 2) + 28, h = size + 18, x0 = align === 'right' ? x - w : x;
+  rect(x0, y, w, h, bg); text(s, x0 + 14, y + h / 2 + 1, { size, weight: 700, fam: 'M', color: fg, base: 'middle', ls: 2 });
+  return w;
+}
+
+// ---------- precomputed textures ----------
+let BRICK = null;
+function makeBrick() {
+  const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const g = c.getContext('2d'), r = mulberry(7);
+  g.fillStyle = '#0c0a0c'; g.fillRect(0, 0, 1920, 1080);
+  const bw = 150, bh = 56;
+  for (let row = 0; row * bh < 1080; row++) for (let col = -1; col * bw < 1920; col++) {
+    const x = col * bw + (row % 2 ? bw / 2 : 0), v = 18 + r() * 14;
+    g.fillStyle = `rgb(${v + 6},${v - 2},${v + 2})`; g.fillRect(x + 3, row * bh + 3, bw - 6, bh - 6);
+  }
+  return c;
+}
+const SC = document.createElement('canvas'); SC.width = 240; SC.height = 135; const sctx = SC.getContext('2d', { willReadFrequently: true });
+const WF = document.createElement('canvas'); WF.width = 240; WF.height = 128; const wctx = WF.getContext('2d');
+const VS = document.createElement('canvas'); VS.width = 160; VS.height = 160; const vctx = VS.getContext('2d');
+
+// ================= SCENES (each draws local time lt of duration d) =================
+
+// 1 · Film leader countdown
+function leader(lt, d) {
+  const f = Math.floor(lt * FPS), flick = .9 + .1 * hash(f * 3.1);
+  rect(0, 0, 1920, 1080, `rgb(${Math.round(34 * flick)},${Math.round(34 * flick)},${Math.round(38 * flick)})`);
+  const n = 3 - Math.floor(lt), u = lt % 1;
+  ctx.save(); ctx.translate(960, 540);
+  ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 900, -Math.PI / 2, -Math.PI / 2 + TAU * u); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4;
+  for (const r of [300, 380]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-960, 0); ctx.lineTo(960, 0); ctx.moveTo(0, -540); ctx.lineTo(0, 540); ctx.stroke();
+  ctx.restore();
+  if (n >= 1) text(String(n), 960, 540 + 10, { size: 420, color: WHITE, align: 'center', base: 'middle' });
+  text('SHOWREEL 2026', 70, 100, { size: 30, weight: 700, fam: 'M', ls: 6, color: 'rgba(255,255,255,.8)' });
+  text('RANVEER KAUSHAL · EDIT / VFX', 1850, 100, { size: 30, weight: 700, fam: 'M', ls: 6, color: 'rgba(255,255,255,.8)', align: 'right' });
+  text('REEL 01 · 23.976 · REC.709', 70, 1010, { size: 26, fam: 'M', weight: 400, ls: 4, color: 'rgba(255,255,255,.6)' });
+  text(tc(lt), 1850, 1010, { size: 26, fam: 'M', weight: 400, ls: 4, color: 'rgba(255,255,255,.6)', align: 'right' });
+  // scratches and dust
+  const r = mulberry(f + 11); ctx.save();
+  for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(255,255,255,${.08 + r() * .15})`; ctx.lineWidth = 1 + r() * 2; const x = r() * 1920; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (r() - .5) * 30, 1080); ctx.stroke(); }
+  for (let i = 0; i < 12; i++) { ctx.fillStyle = `rgba(0,0,0,${.3 + r() * .5})`; ctx.beginPath(); ctx.arc(r() * 1920, r() * 1080, 1 + r() * 4, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  vignette(.7);
+  rect(0, 0, 1920, 1080, WHITE, seg(lt, d - .12, d));
+}
+
+// 2 · Text flash cuts on the beat
+const WORDS8 = ['CUT', 'COLOR', 'COMPOSITE', 'TRACK', 'SOUND', 'MOTION', 'STORY', 'REPEAT'];
+const WORDS12 = ['CUT', 'COLOR', 'COMPOSITE', 'TRACK', 'ROTO', 'SOUND', 'MOTION', 'RETIME', 'GRADE', 'STORY', 'DELIVER', 'REPEAT'];
+const PAL = [[BG, WHITE], [PINK, '#0a0a0a'], [WHITE, '#0a0a0a'], [BG, PINK], [CYAN, '#0a0a0a'], [BG, WHITE, 'outline']];
+function flash(lt, d) {
+  const words = MODE === 'loop' ? WORDS12 : WORDS8, beat = .5;
+  const i = Math.min(words.length - 1, Math.floor(lt / beat)), u = (lt % beat) / beat, w = words[i];
+  const [bg, fg, kind] = PAL[i % PAL.length];
+  rect(0, 0, 1920, 1080, bg);
+  let size = 330; const mw = measure(w, size, 900, 'G', -8); if (mw > 1720) size *= 1720 / mw;
+  const sc = 1.14 - .14 * eo(u * 2.4);
+  ctx.save(); ctx.translate(960, 560); ctx.scale(sc, sc);
+  const dark = bg === BG;
+  if (dark && kind !== 'outline') {
+    const k = (1 - eo(u * 3)) * 26;
+    ctx.globalCompositeOperation = 'lighter';
+    text(w, -k, 0, { size, color: 'rgba(255,46,99,.9)', align: 'center', base: 'middle', ls: -8 });
+    text(w, k, 0, { size, color: 'rgba(34,211,238,.9)', align: 'center', base: 'middle', ls: -8 });
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (kind === 'outline') text(w, 0, 0, { size, color: fg, align: 'center', base: 'middle', ls: -8, stroke: 5 });
+  else text(w, 0, 0, { size, color: fg, align: 'center', base: 'middle', ls: -8 });
+  ctx.restore();
+  const hud = dark ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.7)';
+  text(`TAKE ${String(i + 1).padStart(2, '0')}`, 70, 100, { size: 26, fam: 'M', weight: 700, ls: 6, color: hud });
+  text(tc(lt + 3), 1850, 100, { size: 26, fam: 'M', weight: 400, ls: 4, color: hud, align: 'right' });
+  text('RK · CUTTING ON THE BEAT', 70, 1010, { size: 24, fam: 'M', weight: 400, ls: 5, color: hud });
+  // beat meter
+  for (let b = 0; b < words.length; b++) rect(1850 - (words.length - b) * 26, 990, 18, 18, b <= i ? (dark ? PINK : '#0a0a0a') : (dark ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.15)'));
+}
+
+// 3 · Name title: letterspace materialise + outline fill
+function nameTitle(lt, d) {
+  rect(0, 0, 1920, 1080, BG); grid(.045);
+  const glow = ctx.createRadialGradient(560, 380, 0, 560, 380, 900); glow.addColorStop(0, 'rgba(255,46,99,.18)'); glow.addColorStop(1, 'rgba(255,46,99,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, 1920, 1080);
+  const out = seg(lt, d - .35, d), zs = 1 + ei(out) * 1.6;
+  ctx.save(); ctx.translate(960, 540); ctx.scale(zs, zs); ctx.translate(-960, -540); ctx.globalAlpha = 1 - ei(out);
+  const size = 250, ls = lerp(70, -8, eo(seg(lt, 0, 1.1)));
+  const glitch = [1.5, 2.5, 3.0].some(g => lt > g && lt < g + .09);
+  const line = (word, y, t0, mode) => {
+    const chars = [...word], widths = chars.map(c => measure(c, size));
+    const total = widths.reduce((a, b) => a + b, 0) + ls * (chars.length - 1);
+    let x = 960 - total / 2;
+    chars.forEach((c, i) => {
+      const a = eo(seg(lt, t0 + i * .06, t0 + i * .06 + .45)), dy = (1 - a) * 70;
+      if (a > 0) {
+        if (mode === 'outline') {
+          text(c, x, y + dy, { size, alpha: a, stroke: 4, color: WHITE });
+          // pink fill sweeps left to right
+          const fx = lerp(960 - total / 2 - 40, 960 + total / 2 + 40, eio(seg(lt, 1.3, 2.2)));
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, fx, 1080); ctx.clip(); text(c, x, y + dy, { size, alpha: a, color: PINK }); ctx.restore();
+        } else text(c, x, y + dy, { size, alpha: a, color: WHITE });
+      }
+      x += widths[i] + ls;
+    });
+  };
+  if (glitch) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(-18, 0); ctx.globalAlpha *= .6; line('RANVEER', 470, 0, ''); ctx.restore(); }
+  line('RANVEER', 470, 0, ''); line('KAUSHAL', 720, .25, 'outline');
+  const sub = 'VIDEO EDITOR  ×  VFX ARTIST  ×  MOHALI, IN', n = Math.floor(clamp((lt - 1.5) * 34, 0, sub.length));
+  text(sub.slice(0, n) + ((Math.floor(lt * 3) % 2 && n < sub.length) || n === 0 ? '' : '▌'), 960, 850, { size: 34, fam: 'M', weight: 700, ls: 6, color: CYAN, align: 'center' });
+  ctx.restore();
+  recDot(84, 92, lt); text('SC_001 · TITLE', 108, 102, { size: 26, fam: 'M', weight: 700, ls: 5, color: 'rgba(255,255,255,.8)' });
+  text(tc(lt + 7), 1850, 102, { size: 26, fam: 'M', weight: 400, ls: 4, color: 'rgba(255,255,255,.7)', align: 'right' });
+  if (glitch) { const r = mulberry(Math.floor(lt * FPS)); for (let i = 0; i < 6; i++) rect(0, r() * 1080, 1920, 4 + r() * 18, i % 2 ? PINK : CYAN, .25); }
+  rect(0, 0, 1920, 1080, WHITE, 1 - seg(lt, 0, .14));
+}
+
+// 4 · The edit: clips land on a timeline, the playhead plays the cut
+const CLIPS = [['tech', 0, 1.1, 'A-CAM'], ['music', 1.1, 2.0, 'MUSIC VIDEO'], ['iceland', 2.0, 3.2, 'DRONE'], ['ai', 3.2, 4.0, 'AI COMP'], ['fashion', 4.0, 5.1, 'COMMERCIAL'], ['doc', 5.1, 6.0, 'DOC']];
+const SEQ = 6;
+function timeline(lt, d) {
+  rect(0, 0, 1920, 1080, '#060608');
+  const loop = MODE === 'loop', ph = loop ? (lt / d) * SEQ : clamp((lt - .35) / (d - .5)) * SEQ;
+  const push = loop ? 1 : 1 + .04 * eio(seg(lt, 0, d));
+  ctx.save(); ctx.translate(960, 540); ctx.scale(push, push); ctx.translate(-960, -540);
+  // program monitor
+  const mx = 456, my = 48, mw = 1008, mh = 567;
+  rect(mx - 10, my - 44, mw + 20, mh + 54, '#0d0d12');
+  text('PROGRAM: SHOWREEL_2026_v7', mx, my - 14, { size: 20, fam: 'M', weight: 700, ls: 3, color: 'rgba(255,255,255,.55)' });
+  text(tc(ph), mx + mw, my - 14, { size: 22, fam: 'M', weight: 700, ls: 3, color: PINK, align: 'right' });
+  const ci = CLIPS.findIndex(c => ph >= c[1] && ph < c[2]), cur = CLIPS[ci < 0 ? CLIPS.length - 1 : ci];
+  const cl = (ph - cur[1]) / (cur[2] - cur[1]);
+  cover(IM[cur[0]], mx, my, mw, mh, 1.06 + .06 * cl, (ci % 2 ? -1 : 1) * 20 * cl, 0);
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.setLineDash([8, 8]); ctx.strokeRect(mx + mw * .1, my + mh * .1, mw * .8, mh * .8); ctx.restore();
+  corners(mx + 18, my + 18, mw - 36, mh - 36, 30, WHITE, 3, .8);
+  chip(cur[3], mx + 30, my + mh - 70, { bg: 'rgba(0,0,0,.65)', fg: CYAN, size: 20 });
+  text('4K · 23.976 · REC.709', mx + mw - 30, my + mh - 38, { size: 20, fam: 'M', weight: 400, ls: 3, color: 'rgba(255,255,255,.75)', align: 'right' });
+  // cut flash: 2 frames of brightness after each cut
+  const sinceCut = (ph - cur[1]) * (loop ? d / SEQ : (d - .5) / SEQ);
+  if (sinceCut < 2 / FPS && ph > .05) rect(mx, my, mw, mh, WHITE, .35);
+  // timeline panel
+  const tx = 200, tw = 1620, ty = 690;
+  rect(80, ty - 40, 1760, 380, '#0b0b10'); ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.strokeRect(80, ty - 40, 1760, 380);
+  for (let s = 0; s <= SEQ; s += .5) {
+    const x = tx + tw * s / SEQ; rect(x, ty - 30, 1, s % 1 === 0 ? 16 : 8, 'rgba(255,255,255,.4)');
+    if (s % 1 === 0) text(tc(s).slice(3), x + 6, ty - 16, { size: 15, fam: 'M', weight: 400, color: 'rgba(255,255,255,.45)' });
+  }
+  const tracks = [['V2', ty + 10], ['V1', ty + 80], ['A1', ty + 170], ['A2', ty + 240]];
+  for (const [n, y] of tracks) { rect(100, y, 80, n[0] === 'V' && n === 'V1' ? 80 : 60, 'rgba(255,255,255,.05)'); text(n, 140, y + (n === 'V1' ? 46 : 36), { size: 20, fam: 'M', weight: 700, color: 'rgba(255,255,255,.6)', align: 'center' }); rect(tx, y + (n === 'V1' ? 80 : 60), tw, 1, 'rgba(255,255,255,.05)'); }
+  CLIPS.forEach((c, k) => {
+    const a = loop ? 1 : back(seg(lt, .05 + k * .16, .4 + k * .16), 1.4), x = tx + tw * c[1] / SEQ + 2, w = tw * (c[2] - c[1]) / SEQ - 4, y = ty + 80 - (1 - a) * 160;
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = clamp(a * 1.4);
+    rect(x, y, w, 80, '#1d3b8f'); cover(IM[c[0]], x + 2, y + 2, Math.min(130, w - 4), 76, 1);
+    rect(x, y, w, 4, k === ci ? PINK : '#5b86ff');
+    text(c[3], x + Math.min(130, w - 4) + 10, y + 30, { size: 16, fam: 'M', weight: 700, color: 'rgba(255,255,255,.9)' });
+    text(`clip_${String(k + 14).padStart(3, '0')}.mov`, x + Math.min(130, w - 4) + 10, y + 56, { size: 14, fam: 'M', weight: 400, color: 'rgba(255,255,255,.55)' });
+    ctx.restore();
+  });
+  // V2 fx and audio
+  const fxA = loop ? 1 : eo(seg(lt, 1.1, 1.5));
+  for (const [s0, s1, n] of [[.4, 1.6, 'TITLE'], [2.4, 3.6, 'ROTO'], [4.3, 5.4, '3D TRACK']]) {
+    const x = tx + tw * s0 / SEQ, w = tw * (s1 - s0) / SEQ; rect(x, ty + 10, w * fxA, 60, '#6d1238'); rect(x, ty + 10, w * fxA, 4, PINK);
+    if (fxA > .9) text(n, x + 12, ty + 46, { size: 16, fam: 'M', weight: 700, color: '#ffd1dd' });
+  }
+  const audA = loop ? 1 : eo(seg(lt, 1.3, 1.9));
+  for (const [y, seed, col] of [[ty + 170, 1, '#0f5f55'], [ty + 240, 2, '#3d2a6b']]) {
+    rect(tx, y, tw * audA, 60, col);
+    ctx.save(); ctx.beginPath(); ctx.rect(tx, y, tw * audA, 60); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (let x = 0; x < tw; x += 5) { const v = vnoise(x * .03 + seed * 50) * (seed === 1 ? .9 : .5) * (.4 + .6 * vnoise(x * .2 + seed)); ctx.fillRect(tx + x, y + 30 - v * 26, 3, v * 52); }
+    ctx.restore();
+  }
+  // playhead
+  const px = tx + tw * ph / SEQ; rect(px - 1.5, ty - 36, 3, 360, PINK);
+  ctx.fillStyle = PINK; ctx.beginPath(); ctx.moveTo(px - 12, ty - 40); ctx.lineTo(px + 12, ty - 40); ctx.lineTo(px, ty - 24); ctx.fill();
+  ctx.restore();
+}
+
+// 5 · Colour grade: LOG → graded wipe, wheels, live scopes
+const LOGF = 'contrast(0.6) saturate(0.42) brightness(1.2)';
+const GRADEF = 'contrast(1.22) saturate(1.32) brightness(0.97)';
+function gradeLayer(im, z, ox, filt, x0, x1, graded) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, 1080); ctx.clip();
+  cover(im, 0, 0, 1920, 1080, z, ox, 0, filt);
+  if (graded) {
+    const g = ctx.createLinearGradient(0, 0, 1920, 1080); g.addColorStop(0, 'rgba(0,128,140,.55)'); g.addColorStop(1, 'rgba(255,140,60,.5)');
+    ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
+    ctx.globalCompositeOperation = 'source-over'; vignette(.5);
+  } else rect(0, 0, 1920, 1080, 'rgb(40,40,44)', .15);
+  ctx.restore();
+}
+function scopes(x, y) {
+  sctx.drawImage(cv, 0, 0, W, H, 0, 0, 240, 135);
+  const d = sctx.getImageData(0, 0, 240, 135).data, wf = wctx.createImageData(240, 128), vs = vctx.createImageData(160, 160);
+  for (let py = 0; py < 135; py++) for (let px = 0; px < 240; px++) {
+    const i = (py * 240 + px) * 4, r = d[i], g = d[i + 1], b = d[i + 2], yv = (.2126 * r + .7152 * g + .0722 * b) / 255;
+    const wy = Math.round((1 - yv) * 127), wi = (wy * 240 + px) * 4;
+    wf.data[wi] = Math.min(255, wf.data[wi] + 18); wf.data[wi + 1] = Math.min(255, wf.data[wi + 1] + 60); wf.data[wi + 2] = Math.min(255, wf.data[wi + 2] + 70); wf.data[wi + 3] = 255;
+    const u = (-.169 * r - .331 * g + .5 * b) / 255, v = (.5 * r - .419 * g - .081 * b) / 255;
+    const vx = Math.round(80 + u * 150), vy = Math.round(80 - v * 150);
+    if (vx >= 0 && vx < 160 && vy >= 0 && vy < 160) { const vi = (vy * 160 + vx) * 4; vs.data[vi] = Math.min(255, vs.data[vi] + 70); vs.data[vi + 1] = Math.min(255, vs.data[vi + 1] + 40); vs.data[vi + 2] = Math.min(255, vs.data[vi + 2] + 60); vs.data[vi + 3] = 255; }
+  }
+  wctx.putImageData(wf, 0, 0); vctx.putImageData(vs, 0, 0);
+  rect(x, y, 700, 300, 'rgba(6,6,10,.82)'); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.strokeRect(x, y, 700, 300);
+  text('WAVEFORM · LUMA', x + 20, y + 32, { size: 16, fam: 'M', weight: 700, ls: 2, color: 'rgba(255,255,255,.6)' });
+  text('VECTORSCOPE', x + 500, y + 32, { size: 16, fam: 'M', weight: 700, ls: 2, color: 'rgba(255,255,255,.6)' });
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(WF, x + 20, y + 48, 440, 232);
+  for (let k = 0; k <= 4; k++) rect(x + 20, y + 48 + k * 58, 440, 1, 'rgba(255,255,255,.12)');
+  ctx.drawImage(VS, x + 480, y + 60, 200, 200);
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(x + 580, y + 160, 96, 0, TAU); ctx.moveTo(x + 484, y + 160); ctx.lineTo(x + 676, y + 160); ctx.moveTo(x + 580, y + 64); ctx.lineTo(x + 580, y + 256); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,181,71,.6)'; ctx.beginPath(); ctx.moveTo(x + 580, y + 160); ctx.lineTo(x + 580 + 96 * Math.cos(-2.2), y + 160 + 96 * Math.sin(-2.2)); ctx.stroke();   // skin-tone line
+  ctx.restore();
+}
+function wheel(cx, cy, r, label, pk, a) {
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createConicGradient(0, cx, cy); for (let k = 0; k <= 6; k++) g.addColorStop(k / 6, `hsl(${k * 60},80%,55%)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+  const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, 'rgba(20,20,24,1)'); rg.addColorStop(1, 'rgba(20,20,24,.15)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(cx + pk[0] * r * .6, cy + pk[1] * r * .6, 9, 0, TAU); ctx.fill();
+  ctx.restore();
+  text(label, cx, cy + r + 34, { size: 16, fam: 'M', weight: 700, ls: 3, color: `rgba(255,255,255,${.7 * a})`, align: 'center' });
+}
+function grade(lt, d) {
+  const loop = MODE === 'loop', im = IM.music;
+  const wx = loop ? 960 + 640 * Math.sin(TAU * lt / d) : lerp(-20, 1940, eio(seg(lt, .35, d - .7)));
+  const z = 1.06 + .05 * (lt / d), ox = -20 * (lt / d);
+  gradeLayer(im, z, ox, LOGF, 0, 1920, false);
+  gradeLayer(im, z, ox, GRADEF, 0, clamp(wx, 0, 1920), true);
+  scopes(1180, 740);
+  // wipe bar
+  if (wx > 0 && wx < 1920) {
+    rect(wx - 2, 0, 4, 1080, WHITE); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(wx, 540, 26, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(wx - 14, 540); ctx.lineTo(wx - 4, 530); ctx.lineTo(wx - 4, 550); ctx.moveTo(wx + 14, 540); ctx.lineTo(wx + 4, 530); ctx.lineTo(wx + 4, 550); ctx.fill();
+    if (wx > 250) chip('GRADED', wx - 24, 160, { bg: PINK, align: 'right' });
+    if (wx < 1700) chip('LOG', wx + 24, 160, { bg: 'rgba(255,255,255,.9)' });
+  }
+  const p = loop ? .5 + .5 * Math.sin(TAU * lt / d) : eio(seg(lt, .35, d - .7)), a = loop ? 1 : eo(seg(lt, .2, .7));
+  rect(60, 740, 640, 300, 'rgba(6,6,10,.82)', a);
+  wheel(170, 860, 70, 'LIFT', [-.5 * p, -.35 * p], a); wheel(380, 860, 70, 'GAMMA', [.1 * p, .05 * p], a); wheel(590, 860, 70, 'GAIN', [.45 * p, .5 * p], a);
+  text('COLOR · NODE 03', 70, 90, { size: 26, fam: 'M', weight: 700, ls: 6, color: WHITE });
+  text('LOG-C → REC.709  ·  LUT RK_TEAL-ORANGE_v2.cube', 70, 128, { size: 22, fam: 'M', weight: 400, ls: 3, color: 'rgba(255,255,255,.75)' });
+  if (!loop) rect(0, 0, 1920, 1080, WHITE, 1 - seg(lt, 0, .12));
+}
+
+// 6 · VFX: 3D camera track, planar insert, roto spline
+const TP = (() => { const r = mulberry(42), a = []; for (let i = 0; i < 26; i++) a.push([140 + r() * 1640, 120 + r() * 840, r() < .18]); return a; })();
+function track(lt, d) {
+  const loop = MODE === 'loop', im = IM.fitness, ph = loop ? TAU * lt / d : lt;
+  const ox = 40 * Math.sin(ph * (loop ? 1 : .9)), oy = 18 * Math.sin(ph * (loop ? 2 : 1.3)), z = 1.12;
+  cover(im, 0, 0, 1920, 1080, z, ox, oy, 'brightness(0.78) contrast(1.1) saturate(0.9)');
+  rect(0, 0, 1920, 1080, '#06121a', .25);
+  const P = ([x, y]) => [960 + (x - 960) * 1 + ox, 540 + (y - 540) * 1 + oy];
+  const show = loop ? 1.0 : 1;
+  // track points
+  TP.forEach(([x, y, bad], i) => {
+    const a = loop ? 1 : eo(seg(lt, .15 + i * .035, .3 + i * .035)); if (a <= 0) return;
+    const [px, py] = P([x, y]), c = bad ? PINK : CYAN, s = 11;
+    ctx.save(); ctx.globalAlpha = a * show; ctx.strokeStyle = c; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(px - s, py); ctx.lineTo(px + s, py); ctx.moveTo(px, py - s); ctx.lineTo(px, py + s); ctx.stroke();
+    ctx.strokeRect(px - 18, py - 18, 36, 36);
+    // motion trail
+    ctx.globalAlpha *= .5; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = ph - k * .06; const tx = 960 + (x - 960) + 40 * Math.sin(q * (loop ? 1 : .9)), ty = 540 + (y - 540) + 18 * Math.sin(q * (loop ? 2 : 1.3)); k ? ctx.lineTo(tx, ty) : ctx.moveTo(tx, ty); } ctx.stroke();
+    ctx.restore();
+    text(String(i + 1).padStart(2, '0'), px + 22, py - 20, { size: 14, fam: 'M', weight: 700, color: c, alpha: a });
+  });
+  // planar quad + insert (a parallelogram, so the insert maps with an affine transform)
+  const qa = loop ? 1 : eo(seg(lt, 1.3, 1.8));
+  const A = P([1160, 230]), B = P([1640, 290]), D = P([1150, 560]);
+  const C = [B[0] + D[0] - A[0], B[1] + D[1] - A[1]];
+  if (qa > 0) {
+    ctx.save(); ctx.globalAlpha = qa;
+    const ia = loop ? 1 : eo(seg(lt, 2.0, 2.5));
+    ctx.save(); ctx.transform((B[0] - A[0]) / 480, (B[1] - A[1]) / 480, (D[0] - A[0]) / 330, (D[1] - A[1]) / 330, A[0], A[1]);
+    ctx.globalAlpha = ia * .92; rect(0, 0, 480, 330, '#0a0a0e'); rect(0, 0, 480, 8, PINK);
+    text('RK', 40, 190, { size: 150, color: PINK }); text('INSERTED', 40, 250, { size: 26, fam: 'M', weight: 700, ls: 6, color: WHITE });
+    text('PLANAR TRACK · 4PT', 40, 290, { size: 18, fam: 'M', weight: 400, ls: 3, color: 'rgba(255,255,255,.6)' });
+    ctx.restore();
+    ctx.strokeStyle = PINK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.lineTo(...C); ctx.lineTo(...D); ctx.closePath(); ctx.stroke();
+    for (const p of [A, B, C, D]) { rect(p[0] - 9, p[1] - 9, 18, 18, PINK); }
+    ctx.restore();
+  }
+  // roto spline around the subject
+  const ra = loop ? 1 : seg(lt, 1.0, 2.6);
+  if (ra > 0) {
+    const pts = []; for (let k = 0; k < 14; k++) { const th = k / 14 * TAU, rr = 1 + .12 * Math.sin(th * 3 + 1) + .06 * Math.sin(th * 5); pts.push(P([620 + Math.cos(th) * 250 * rr, 560 + Math.sin(th) * 330 * rr])); }
+    ctx.save(); ctx.strokeStyle = AMBER; ctx.lineWidth = 3; ctx.setLineDash([14, 8]); ctx.lineDashOffset = -lt * 60;
+    ctx.beginPath(); const nShow = Math.ceil(ra * pts.length);
+    for (let k = 0; k <= nShow && k <= pts.length; k++) { const p = pts[k % pts.length], q = pts[(k + 1) % pts.length]; const mxp = (p[0] + q[0]) / 2, myp = (p[1] + q[1]) / 2; k ? ctx.quadraticCurveTo(p[0], p[1], mxp, myp) : ctx.moveTo(mxp, myp); }
+    ctx.stroke(); ctx.setLineDash([]);
+    pts.slice(0, nShow).forEach(p => { ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, TAU); ctx.fill(); ctx.strokeStyle = AMBER; ctx.stroke(); });
+    ctx.restore();
+    if (ra >= 1) chip('ROTO · MASK_01', P([620, 180])[0] - 120, P([620, 180])[1] - 50, { bg: AMBER, size: 18 });
+  }
+  // HUD
+  vignette(.5);
+  text('VFX · 3D CAMERA TRACK', 70, 90, { size: 26, fam: 'M', weight: 700, ls: 6, color: WHITE });
+  const solved = loop ? 26 : Math.min(26, Math.floor(clamp((lt - .15) / .035, 0, 26)));
+  text(`POINTS ${String(solved).padStart(2, '0')}/26 · SOLVE ERROR 0.21 px`, 70, 128, { size: 22, fam: 'M', weight: 400, ls: 3, color: CYAN });
+  const fr = 1042 + Math.floor(lt * 24);
+  text(`F ${fr}`, 1850, 90, { size: 26, fam: 'M', weight: 700, ls: 4, color: WHITE, align: 'right' });
+  rect(70, 1000, 1780, 6, 'rgba(255,255,255,.15)'); rect(70, 1000, 1780 * (loop ? lt / d : clamp(lt / d)), 6, CYAN);
+  if (!loop) rect(0, 0, 1920, 1080, WHITE, 1 - seg(lt, 0, .1));
+}
+
+// 7 · Numbers that slam on the beat
+function stats(lt, d) {
+  rect(0, 0, 1920, 1080, BG); grid(.035);
+  const items = [[400, '+', 'VIDEOS EDITED', 0, v => Math.round(v)], [3.4, 'M', 'VIEWS ON ONE EDIT', .5, v => v.toFixed(1)], [8, ' YRS', 'CUTTING SINCE 2018', 1.0, v => Math.round(v)]];
+  const loop = MODE === 'loop', T = loop ? lt % 3 : lt;
+  items.forEach(([v, suf, label, t0, fmt], i) => {
+    const x = 330 + i * 630, a = seg(T, t0, t0 + .08), k = eo(seg(T, t0, t0 + .55)), sc = 1 + (1 - back(seg(T, t0, t0 + .3), 2.2)) * .5;
+    if (a <= 0) return;
+    // level meter behind
+    const lv = k * (.75 + .25 * vnoise(lt * 6 + i * 9));
+    for (let s = 0; s < 14; s++) { const on = s / 14 < lv; rect(x - 230 + s * 33, 640, 26, 150, s > 11 ? PINK : (s > 8 ? AMBER : CYAN), on ? .9 : .12); }
+    ctx.save(); ctx.translate(x, 470); ctx.scale(sc, sc);
+    text(fmt(v * k) + suf, 0, 0, { size: 190, color: WHITE, align: 'center', base: 'middle', ls: -6, alpha: a });
+    ctx.restore();
+    text(label, x, 860, { size: 26, fam: 'M', weight: 700, ls: 5, color: i === 1 ? PINK : 'rgba(255,255,255,.75)', align: 'center', alpha: a });
+  });
+  text('THE NUMBERS', 70, 100, { size: 26, fam: 'M', weight: 700, ls: 6, color: 'rgba(255,255,255,.8)' });
+  if (!loop) { rect(0, 0, 1920, 1080, PINK, seg(lt, 2.0, 2.04) * (1 - seg(lt, 2.04, 2.3)) * .8); rect(0, 0, 1920, 1080, WHITE, 1 - seg(lt, 0, .12)); }
+}
+
+// 8 · End card lockup with grain dissolve
+function endCard(lt, d) {
+  rect(0, 0, 1920, 1080, BG);
+  const glow = ctx.createRadialGradient(960, 470, 0, 960, 470, 800); glow.addColorStop(0, 'rgba(255,46,99,.16)'); glow.addColorStop(1, 'rgba(255,46,99,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, 1920, 1080);
+  // logo box draws on
+  const L = 170, lx = 960 - L / 2, ly = 250, per = 4 * L, p = eio(seg(lt, 0, .6));
+  ctx.save(); ctx.strokeStyle = PINK; ctx.lineWidth = 6; ctx.setLineDash([per * p, per]); ctx.strokeRect(lx, ly, L, L); ctx.restore();
+  text('RK', 960, ly + L / 2 + 6, { size: 96, color: WHITE, align: 'center', base: 'middle', ls: -4, alpha: eo(seg(lt, .35, .7)) });
+  const a1 = eo(seg(lt, .4, .9));
+  text('RANVEER KAUSHAL', 960, 560 + (1 - a1) * 30, { size: 92, color: WHITE, align: 'center', ls: -2, alpha: a1 });
+  text('VIDEO EDITOR  ·  VFX ARTIST', 960, 620, { size: 28, fam: 'M', weight: 700, ls: 8, color: CYAN, align: 'center', alpha: eo(seg(lt, .7, 1.1)) });
+  const a2 = eo(seg(lt, 1.1, 1.5));
+  const w1 = measure("Let's make it ", 64, 700), w2 = measure('move.', 64, 900), x0 = 960 - (w1 + w2) / 2;
+  text("Let's make it ", x0, 760, { size: 64, weight: 700, color: 'rgba(255,255,255,.9)', alpha: a2 });
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; text('move.', x0 + w1 - 5, 760, { size: 64, color: 'rgba(34,211,238,.8)', alpha: a2 }); ctx.restore();
+  text('move.', x0 + w1, 760, { size: 64, color: PINK, alpha: a2 });
+  text('@ranveer.vfx   ·   booking projects for 2027', 960, 960, { size: 24, fam: 'M', weight: 400, ls: 4, color: 'rgba(255,255,255,.55)', align: 'center', alpha: eo(seg(lt, 1.4, 1.8)) });
+  // grain dissolve to black
+  const g = seg(lt, d - .8, d - .05);
+  if (g > 0) { const cs = 24; for (let y = 0; y < 1080; y += cs) for (let x = 0; x < 1920; x += cs) if (hash(x * 1.31 + y * 7.17) < g) rect(x, y, cs, cs, '#000'); }
+  if (MODE !== 'loop') rect(0, 0, 1920, 1080, WHITE, 1 - seg(lt, 0, .1));
+}
+
+// ---- loop-only scenes ----
+function neon(lt, d) {
+  if (!BRICK) BRICK = makeBrick();
+  ctx.drawImage(BRICK, 0, 0);
+  const f = Math.floor(lt * FPS);
+  // flicker pattern: mostly on, short stutters, deterministic
+  const fl = (seed) => { const blk = Math.floor(lt * 8); const h = hash(blk * 13.7 + seed); return h < .12 ? (hash(f + seed) < .5 ? .15 : .7) : 1; };
+  const tube = (s, x, y, size, col, on) => {
+    ctx.save(); ctx.font = font(size, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = '6px';
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.globalAlpha = .25 + .75 * on; ctx.shadowColor = col; ctx.shadowBlur = 60 * on; ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.strokeText(s, x, y);
+    ctx.shadowBlur = 24 * on; ctx.strokeText(s, x, y);
+    ctx.shadowBlur = 0; ctx.strokeStyle = on > .5 ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.25)'; ctx.lineWidth = 4; ctx.strokeText(s, x, y);
+    ctx.restore();
+  };
+  const o1 = fl(1), o2 = fl(2);
+  const pool = (cx, cy, col, a) => { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 900); g.addColorStop(0, col.replace('A', .22 * a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; pool(960, 380, 'rgba(34,211,238,A)', o1); pool(960, 700, 'rgba(255,46,99,A)', o2); ctx.restore();
+  tube('CUT TO', 960, 380, 210, CYAN, o1);
+  tube('BLACK', 960, 660, 260, PINK, o2);
+  text('OPEN LATE · EDIT BAY 04', 960, 930, { size: 26, fam: 'M', weight: 700, ls: 8, color: 'rgba(255,255,255,.45)', align: 'center' });
+  vignette(.6);
+}
+function crt(lt, d) {
+  rect(0, 0, 1920, 1080, '#020806');
+  const lines = [
+    ['> rk-render --project showreel_2026 --preset 4K_HDR', 0],
+    ['[ok] conform ........ 214 clips', .7],
+    ['[ok] relink media ... 1.2 TB', 1.1],
+    ['[ok] grade .......... RK_TEAL-ORANGE_v2.cube', 1.5],
+    ['[ok] track solve .... 0.21 px', 1.9],
+    ['[ok] loudness ....... -14 LUFS', 2.3],
+  ];
+  const col = '#7dffb0';
+  ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 14;
+  lines.forEach(([s, t0], i) => {
+    const n = i === 0 ? Math.floor(clamp((lt - .1) * 40, 0, s.length)) : (lt > t0 ? s.length : 0);
+    if (n) text(s.slice(0, n), 150, 210 + i * 70, { size: 38, fam: 'M', weight: 400, color: i === 0 ? WHITE : col });
+  });
+  if (lt > 2.7) {
+    const p = clamp((lt - 2.7) / 1.8), nb = 28, filled = Math.floor(p * nb);
+    text('[..] encoding H.265  ' + '█'.repeat(filled) + '░'.repeat(nb - filled) + `  ${String(Math.floor(p * 100)).padStart(3, ' ')}%`, 150, 210 + 6 * 70, { size: 38, fam: 'M', weight: 400, color: AMBER });
+  }
+  if (lt > 4.6 && Math.floor(lt * 4) % 2 === 0) text('RENDER COMPLETE ✓  SHOWREEL_2026_FINAL.mov', 150, 210 + 7 * 70 + 30, { size: 44, fam: 'M', weight: 700, color: PINK });
+  if (Math.floor(lt * 2) % 2 === 0) rect(150, 210 + 8 * 70 + 20, 22, 40, col);
+  ctx.restore();
+  // scanlines, roll bar, curvature shading
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < 1080; y += 4) ctx.fillRect(0, y, 1920, 2); ctx.restore();
+  const ry = ((lt / d) * 1400) % 1400 - 200; const g = ctx.createLinearGradient(0, ry, 0, ry + 200); g.addColorStop(0, 'rgba(125,255,176,0)'); g.addColorStop(.5, 'rgba(125,255,176,.06)'); g.addColorStop(1, 'rgba(125,255,176,0)'); ctx.fillStyle = g; ctx.fillRect(0, ry, 1920, 200);
+  vignette(.85);
+  text('CRT TERMINAL', 1850, 1020, { size: 20, fam: 'M', weight: 700, ls: 6, color: 'rgba(125,255,176,.4)', align: 'right' });
+}
+function spy(lt, d) {
+  const CREAM = '#efe4cf', INK = '#111014';
+  rect(0, 0, 1920, 1080, CREAM);
+  // sliding bars
+  for (let i = 0; i < 9; i++) { const ph = (lt / d + i / 9) % 1, x = -400 + ph * 2700, w = 60 + 140 * hash(i * 3.3); rect(x, 0, w, 1080, i % 3 === 0 ? PINK : INK, i % 3 === 0 ? .95 : .9); }
+  // iris circle breathing on the beat
+  const beat = (lt % .5) / .5, r = 300 + 40 * (1 - eo(beat * 2));
+  ctx.save(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(960, 540, r + 30, 0, TAU); ctx.fill();
+  ctx.fillStyle = CREAM; ctx.beginPath(); ctx.arc(960, 540, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; for (let k = 0; k < 12; k++) { const th = k / 12 * TAU + lt * .6; ctx.beginPath(); ctx.moveTo(960 + Math.cos(th) * (r - 30), 540 + Math.sin(th) * (r - 30)); ctx.lineTo(960 + Math.cos(th) * (r - 70), 540 + Math.sin(th) * (r - 70)); ctx.stroke(); }
+  ctx.restore();
+  const cards = [['AN EDIT BY', 'RANVEER'], ['COLOR &', 'VFX'], ['STARRING', 'YOU'], ['NOW', 'STREAMING']];
+  const ci = Math.floor(lt / 1.5) % cards.length, u = (lt % 1.5) / 1.5, a = Math.min(eo(u * 6), 1 - ei(seg(u, .85, 1)));
+  text(cards[ci][0], 960, 470, { size: 34, fam: 'M', weight: 700, ls: 10, color: PINK, align: 'center', alpha: a });
+  const cs = Math.min(120, 120 * 500 / measure(cards[ci][1], 120, 900, 'G', -2));
+  text(cards[ci][1], 960, 600 + (1 - a) * 20, { size: cs, color: INK, align: 'center', ls: -2, alpha: a });
+}
+function dataStory(lt, d) {
+  rect(0, 0, 1920, 1080, BG); grid(.035);
+  const x0 = 220, y0 = 880, w = 1480, h = 560;
+  text('AUDIENCE RETENTION', 220, 170, { size: 30, fam: 'M', weight: 700, ls: 6, color: WHITE });
+  chip('SAMPLE DATA', 1700, 140, { bg: 'rgba(255,255,255,.12)', fg: 'rgba(255,255,255,.7)', size: 16, align: 'right' });
+  for (let k = 0; k <= 4; k++) { rect(x0, y0 - k * h / 4, w, 1, 'rgba(255,255,255,.1)'); text(`${k * 25}%`, x0 - 20, y0 - k * h / 4 + 6, { size: 18, fam: 'M', weight: 400, color: 'rgba(255,255,255,.45)', align: 'right' }); }
+  const before = s => .95 * Math.exp(-s * 2.6) + .08, after = s => .97 - .22 * s - .06 * Math.sin(s * 9) * (1 - s);
+  const p = eio(seg(lt, .2, 3.2));
+  const draw = (fn, col, fill) => {
+    ctx.save(); ctx.beginPath(); const N = 120;
+    for (let i = 0; i <= N * p; i++) { const s = i / N, x = x0 + s * w, y = y0 - fn(s) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+    if (fill) { ctx.lineTo(x0 + p * w, y0); ctx.lineTo(x0, y0); const g = ctx.createLinearGradient(0, y0 - h, 0, y0); g.addColorStop(0, 'rgba(255,46,99,.35)'); g.addColorStop(1, 'rgba(255,46,99,0)'); ctx.fillStyle = g; ctx.fill(); }
+    ctx.restore();
+  };
+  draw(before, 'rgba(255,255,255,.35)', false); draw(after, PINK, true);
+  const notes = [[.06, 'HOOK IN 2s', 1.2], [.42, 'PATTERN INTERRUPT', 2.0], [.8, 'PAYOFF', 2.8]];
+  notes.forEach(([s, n, t0]) => {
+    const a = eo(seg(lt, t0, t0 + .4)); if (a <= 0) return; const x = x0 + s * w, y = y0 - after(s) * h;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = PINK; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x, y - 90); ctx.stroke(); ctx.restore();
+    chip(n, x - 10, y - 140, { bg: WHITE, size: 18 });
+  });
+  const v = Math.round(78 * eo(seg(lt, 3.0, 3.8)));
+  text(`${v}%`, 1690, 760, { size: 140, color: WHITE, align: 'right', alpha: seg(lt, 3, 3.1) });
+  text('AVG VIEW DURATION', 1690, 805, { size: 20, fam: 'M', weight: 700, ls: 4, color: CYAN, align: 'right', alpha: seg(lt, 3, 3.1) });
+  text('RAW CUT', x0 + 10, y0 + 50, { size: 18, fam: 'M', weight: 700, ls: 3, color: 'rgba(255,255,255,.5)' });
+  text('— FINAL EDIT', x0 + 160, y0 + 50, { size: 18, fam: 'M', weight: 700, ls: 3, color: PINK });
+}
+
+// ================= sequencing =================
+const REEL = [['leader', leader, 3], ['flash', flash, 4], ['name', nameTitle, 4], ['timeline', timeline, 5.5], ['grade', grade, 4.5], ['track', track, 4], ['stats', stats, 3.5], ['end', endCard, 3.5]];
+const LOOPS = { kinetic: flash, edit: timeline, grade, track, neon, crt, spy, data: dataStory, name: nameTitle, end: endCard };
+const LOOP_D = 6;
+window.DUR = MODE === 'loop' ? LOOP_D : REEL.reduce((a, s) => a + s[2], 0);
+
+window.render = t => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
+  if (MODE === 'loop') {
+    const fn = LOOPS[Q.get('scene') || 'kinetic']; fn(t, LOOP_D);
+    if (fn !== flash) rect(0, 0, 1920, 1080, '#000', 1 - Math.min(seg(t, 0, .25), 1 - seg(t, LOOP_D - .25, LOOP_D)));
+    return;
+  }
+  let acc = 0;
+  for (const [, fn, d] of REEL) { if (t < acc + d || fn === endCard) { fn(Math.min(t - acc, d - 1e-6), d); return; } acc += d; }
+};
+
+await Promise.all([...Object.entries(IMGS).map(([k, f]) => loadImg(k, f)),
+  ...['900 40px G', '700 40px G', '500 40px G', '400 40px M', '700 40px M'].map(f => document.fonts.load(f))]);
+await document.fonts.ready;
+window.render(0);
+window.READY = true;
+</script>
+</body></html>

@@ -16,7 +16,7 @@ export default function ClientLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
+    <div className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
       <Suspense fallback={<div>Loading...</div>}>
         <ClientSearchParamsWrapper>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
