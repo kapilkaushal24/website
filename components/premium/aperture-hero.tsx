@@ -31,41 +31,49 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
   const bar = useRef<HTMLSpanElement>(null)
   const frames = useRef<HTMLImageElement[]>([])
   const drawn = useRef(-1)
+  const want = useRef(0)
+  const ready = useRef<boolean[]>([])
   const [reelAt, setReelAt] = useState<number | null>(null)
   const closeReel = useCallback(() => setReelAt(null), [])
 
-  // load the frame sequence (small set on narrow screens), first frame first
+  // load the frame sequence (small set on narrow screens) and decode each frame off the main thread, so
+  // scrubbing never waits on a synchronous image decode
   useEffect(() => {
     const dir = window.innerWidth < 900 ? "sm" : "lg"
     const list: HTMLImageElement[] = []
+    const ok: boolean[] = []
     for (let i = 0; i < FRAMES; i++) {
       const im = new Image()
       im.decoding = "async"
       im.src = `/aperture/${dir}/${pad(i)}.webp`
-      if (i === 0) im.onload = () => { drawn.current = -1; draw(0) }
+      im.decode().then(
+        () => {
+          ok[i] = true
+          if (i === 0 || i === want.current) { drawn.current = -1; draw(want.current) }
+        },
+        () => {},
+      )
       list.push(im)
     }
     frames.current = list
+    ready.current = ok
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // The canvas keeps the frames' own size (1:1 blit, no per-frame scaling) and CSS object-fit covers the screen.
   const draw = (i: number) => {
+    want.current = i
     const c = canvas.current
     if (!c) return
-    // nearest frame that has loaded
+    // nearest decoded frame at or before the wanted one
     let k = i
-    const fr = frames.current
-    while (k > 0 && !(fr[k]?.complete && fr[k].naturalWidth)) k--
-    const im = fr[k]
-    if (!im?.complete || !im.naturalWidth) return
-    if (drawn.current === k && c.width === Math.round(c.clientWidth * dpr())) return
-    const w = Math.round(c.clientWidth * dpr()), h = Math.round(c.clientHeight * dpr())
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
-    const g = c.getContext("2d")!
-    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight)
-    g.fillStyle = "#000"
-    g.fillRect(0, 0, w, h)
-    g.drawImage(im, (w - im.naturalWidth * s) / 2, (h - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s)
+    const ok = ready.current
+    while (k > 0 && !ok[k]) k--
+    const im = frames.current[k]
+    if (!ok[k] || !im) return
+    if (drawn.current === k) return
+    if (c.width !== im.naturalWidth || c.height !== im.naturalHeight) { c.width = im.naturalWidth; c.height = im.naturalHeight }
+    c.getContext("2d")!.drawImage(im, 0, 0)
     drawn.current = k
   }
 
@@ -107,14 +115,6 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
     }
   })
 
-  // redraw on resize
-  useEffect(() => {
-    const on = () => { drawn.current = -1; draw(Math.max(0, drawn.current)) }
-    window.addEventListener("resize", on)
-    return () => window.removeEventListener("resize", on)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   // progress bar of the reel
   useInViewFrame(
     track,
@@ -144,7 +144,7 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
       style={{ height: reduced ? "100svh" : "420svh" }}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" style={{ display: reduced ? "none" : "block" }} />
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" style={{ display: reduced ? "none" : "block" }} />
 
         {/* the showreel, revealed through the iris */}
         <div
@@ -233,6 +233,3 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
   )
 }
 
-function dpr() {
-  return Math.min(1.5, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)
-}

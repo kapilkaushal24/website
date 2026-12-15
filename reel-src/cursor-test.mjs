@@ -1,0 +1,21 @@
+import { chromium } from "file:///D:/Kapil/Instagram/AI%20Video%20Editor/Tools/lemo-opuscar/node_modules/playwright-core/index.mjs"
+const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" })
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
+const errs = []; p.on("pageerror", (e) => errs.push(String(e)))
+await p.goto("http://localhost:3100/", { waitUntil: "networkidle" })
+await p.waitForTimeout(800)
+const ring = () => p.evaluate(() => { const r = document.querySelector(".cursor-ring"); return [r.style.transform, r.style.opacity, r.classList.contains("is-label"), r.textContent] })
+await p.mouse.move(300, 300); await p.mouse.move(700, 500, { steps: 10 }); await p.waitForTimeout(700)
+console.log("settled at 700,500:", await ring())
+// long tasks + frame gaps while scrolling with the mouse still
+await p.evaluate(() => { window.__gaps = []; let t = performance.now(); const f = (n) => { window.__gaps.push(n - t); t = n; requestAnimationFrame(f) }; requestAnimationFrame(f) })
+const y = await p.evaluate(() => document.getElementById("portfolio").getBoundingClientRect().top + scrollY)
+await p.waitForTimeout(2500); await p.evaluate(() => { window.__gaps = [] }); for (let i = 0; i < 40; i++) { await p.mouse.wheel(0, 180); await p.waitForTimeout(30) }
+await p.evaluate((y) => scrollTo(0, y + 520), y); await p.waitForTimeout(500)
+console.log("over work row after scroll (no mouse move):", await ring())
+const g = await p.evaluate(() => { const a = window.__gaps.slice(2).sort((x, y) => x - y); return { frames: a.length, p50: a[a.length >> 1]?.toFixed(1), p95: a[Math.floor(a.length * .95)]?.toFixed(1), max: a[a.length - 1]?.toFixed(1) } })
+console.log("frame gaps ms:", g)
+await p.mouse.move(700, 520, { steps: 5 }); await p.waitForTimeout(500)
+console.log("after move:", await ring())
+console.log("errors:", errs)
+await b.close()

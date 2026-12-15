@@ -7,6 +7,8 @@ import { Instrument_Serif } from "next/font/google"
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ranveerkaushal.netlify.app"),
+  alternates: { canonical: "/" },
   title: "Ranveer Kaushal — Video Editor & VFX Artist",
   description:
     "Professional video editing and VFX services by Ranveer Kaushal. Specializing in cinematic storytelling, YouTube content, and visual effects. VFX Diploma student at ZICA.",
@@ -28,9 +30,13 @@ export const metadata: Metadata = {
       "Professional video editing and VFX services by Ranveer Kaushal. Specializing in cinematic storytelling and visual effects.",
     type: "website",
     locale: "en_US",
+    url: "/",
+    siteName: "Ranveer Kaushal",
+    images: [{ url: "/reel/showreel-poster.jpg", width: 1920, height: 1080, alt: "Ranveer Kaushal showreel" }],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/reel/showreel-poster.jpg"],
     title: "Ranveer Kaushal - Video Editor & VFX Artist | Cinematic Storytelling",
     description:
       "Professional video editing and VFX services by Ranveer Kaushal. Specializing in cinematic storytelling and visual effects.",
