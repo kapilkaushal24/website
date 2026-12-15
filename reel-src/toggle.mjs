@@ -1,0 +1,12 @@
+import { chromium } from "file:///D:/Kapil/Instagram/AI%20Video%20Editor/Tools/lemo-opuscar/node_modules/playwright-core/index.mjs"
+const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" })
+const p = await b.newPage({ colorScheme: "dark", viewport: { width: 1200, height: 800 } })
+await p.goto("http://localhost:3100/", { waitUntil: "networkidle" })
+const st = async (l) => console.log(l, await p.evaluate(() => [document.documentElement.className.replace(/__\S+/g, "").trim(), getComputedStyle(document.querySelector(".site")).backgroundColor, localStorage.theme]))
+await st("device dark:")
+await p.emulateMedia({ colorScheme: "light" }); await p.waitForTimeout(400); await st("device -> light:")
+await p.click("button[aria-label^='Switch to']"); await p.waitForTimeout(300); await st("after toggle:")
+await p.reload({ waitUntil: "networkidle" }); await st("after reload:")
+await p.click("button[aria-controls=site-menu]"); await p.waitForTimeout(1200)
+await p.click(".theme-seg button:has-text('Auto')"); await p.waitForTimeout(300); await st("menu Auto:")
+await b.close()

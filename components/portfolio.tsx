@@ -33,7 +33,7 @@ function getYouTubeVideoId(url: string) {
   return match?.[1] || ""
 }
 
-function getSource(url: string) {
+export function getSource(url: string) {
   if (url === "coming-soon") return "In post"
   if (url.includes("instagram.com")) return "Instagram"
   if (url.includes("drive.google.com")) return "Drive"
@@ -41,13 +41,13 @@ function getSource(url: string) {
   return "Video"
 }
 
-function getThumbnail(project: Project) {
+export function getThumbnail(project: Project) {
   if (project.thumbnail) return project.thumbnail
   const videoId = getYouTubeVideoId(project.videoUrl)
   return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : "/placeholder.svg"
 }
 
-function ProjectPlayer({ project }: { project: Project }) {
+export function ProjectPlayer({ project }: { project: Project }) {
   let videoUrl = project.videoUrl
 
   if (videoUrl === "coming-soon") {

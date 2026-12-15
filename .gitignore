@@ -30,3 +30,12 @@ next-env.d.ts
 
 # Admin login saved by "Change password" when running locally
 /.admin/
+
+# Showreel source: render outputs and the Python venv stay local
+/reel-src/.venv/
+/reel-src/out/
+/reel-src/audio/
+/reel-src/stills/
+/reel-src/preview/
+/reel-src/lens/out/
+/reel-src/lens/stills/

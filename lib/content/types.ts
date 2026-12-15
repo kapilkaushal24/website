@@ -53,6 +53,19 @@ export const socialSchema = z.object({
 
 export const reelFrameSchema = z.object({ src: shortText, label: shortText, shot: shortText })
 
+// The rendered showreel that plays in the hero monitor. Optional so older stored content still validates.
+export const showreelSchema = z.object({ src: shortText, poster: shortText })
+
+// Short looping motion studies shown in the Motion Lab section.
+export const motionLabItemSchema = z.object({
+  id: z.string().min(1).max(64),
+  title: shortText.min(1),
+  description: text,
+  video: shortText,
+  poster: shortText,
+  tags: z.array(shortText).max(10),
+})
+
 export const contentSchema = z.object({
   hero: z.object({
     eyebrow: z.array(shortText).max(6),
@@ -63,10 +76,12 @@ export const contentSchema = z.object({
     intro: text,
     stats: z.array(statSchema).max(6),
     reel: z.array(reelFrameSchema).max(12),
+    showreel: showreelSchema.optional(),
   }),
   marquee: z.array(shortText).max(40),
   categories: z.array(shortText.min(1)).max(40),
   projects: z.array(projectSchema).max(500),
+  motionLab: z.array(motionLabItemSchema).max(24).optional(),
   workHistory: z.array(workItemSchema).max(50),
   services: z.array(serviceSchema).max(30),
   about: z.object({
@@ -96,3 +111,5 @@ export type Service = z.infer<typeof serviceSchema>
 export type Testimonial = z.infer<typeof testimonialSchema>
 export type Stat = z.infer<typeof statSchema>
 export type Social = z.infer<typeof socialSchema>
+export type Showreel = z.infer<typeof showreelSchema>
+export type MotionLabItem = z.infer<typeof motionLabItemSchema>

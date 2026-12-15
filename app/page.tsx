@@ -1,14 +1,16 @@
-import { Navbar } from "@/components/navbar"
-import { Hero } from "@/components/hero"
-import { Portfolio } from "@/components/portfolio"
-import { Services } from "@/components/services"
-import { About } from "@/components/about"
-import { Testimonials } from "@/components/testimonials"
-import { Contact } from "@/components/contact"
-import { Footer } from "@/components/footer"
-import { LoadingScreen } from "@/components/loading-screen"
-import { ScrollAnimations } from "@/components/scroll-animations"
+import { PremiumNavbar } from "@/components/premium/navbar"
+import { ApertureHero } from "@/components/premium/aperture-hero"
+import { Statement } from "@/components/premium/statement"
+import { WorkIndex } from "@/components/premium/work-index"
+import { Lab } from "@/components/premium/lab"
+import { PremiumServices } from "@/components/premium/services"
+import { PremiumAbout } from "@/components/premium/about"
+import { PremiumTestimonials } from "@/components/premium/testimonials"
+import { PremiumContact } from "@/components/premium/contact"
+import { PremiumFooter } from "@/components/premium/footer"
+import { Cursor } from "@/components/premium/cursor"
 import { ToolMarquee } from "@/components/tool-marquee"
+import { DEFAULT_MOTION_LAB } from "@/lib/content/reel"
 import { getContent } from "@/lib/content/store"
 
 // Rebuilt right after each admin save (revalidatePath) and at most every minute otherwise.
@@ -19,20 +21,21 @@ export default async function Home() {
 
   return (
     <>
-      <LoadingScreen />
-      <ScrollAnimations />
+      <Cursor />
       <div className="film-grain" aria-hidden="true" />
-      <main className="min-h-screen bg-background">
-        <Navbar />
-        <Hero hero={content.hero} />
+      <PremiumNavbar contact={content.contact} />
+      <main className="site min-h-screen bg-[var(--ink)] text-[var(--bone)]">
+        <ApertureHero hero={content.hero} />
+        <Statement hero={content.hero} />
         <ToolMarquee items={content.marquee} />
-        <Portfolio projects={content.projects} categories={content.categories} workHistory={content.workHistory} />
-        <Services services={content.services} />
-        <About about={content.about} />
-        <Testimonials testimonials={content.testimonials} />
-        <Contact contact={content.contact} />
-        <Footer contact={content.contact} services={content.services.map((s) => s.title)} />
+        <WorkIndex projects={content.projects} categories={content.categories} workHistory={content.workHistory} />
+        <Lab items={content.motionLab?.length ? content.motionLab : DEFAULT_MOTION_LAB} />
+        <PremiumServices services={content.services} />
+        <PremiumAbout about={content.about} />
+        <PremiumTestimonials testimonials={content.testimonials} />
+        <PremiumContact contact={content.contact} />
       </main>
+      <PremiumFooter contact={content.contact} />
     </>
   )
 }
