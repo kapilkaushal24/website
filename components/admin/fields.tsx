@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ImageIcon, Loader2, Plus, Trash2, Uplo
 import { cn } from "@/lib/utils"
 
 export const inputClass =
-  "w-full border border-white/10 bg-[#07070a] px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none focus-visible:outline-none"
+  "w-full rounded-xl border border-[var(--a-line)] bg-[var(--a-field)] px-3.5 py-2.5 text-sm text-foreground transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-muted-foreground/60 hover:border-[var(--a-line-strong)] focus:border-accent focus:bg-[var(--a-field-focus)] focus:shadow-[0_0_0_4px_rgb(255_106_61/0.12)] focus:outline-none focus-visible:outline-none"
 
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; children: ReactNode; htmlFor?: string }) {
   return (
@@ -109,7 +109,7 @@ export function TagsField({ label, value, onChange, hint }: { label: string; val
   }
   return (
     <Field label={label} hint={hint ?? "Press Enter or comma to add."} htmlFor={id}>
-      <div className="flex flex-wrap gap-1.5 border border-white/10 bg-[#07070a] p-2 focus-within:border-accent">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-[var(--a-line)] bg-[var(--a-field)] p-2 transition-colors focus-within:border-accent">
         {value.map((tag, i) => (
           <span key={`${tag}-${i}`} className="flex items-center gap-1 bg-white/[0.06] py-1 pl-2.5 pr-1 text-xs text-foreground">
             {tag}

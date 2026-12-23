@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { ArrowUp } from "lucide-react"
 import { scrollToSection } from "@/lib/scroll"
+import { smoothScrollTo } from "@/lib/smooth-scroll"
 import type { PortfolioContent } from "@/lib/content/types"
 
 const LINKS = [
@@ -61,7 +62,7 @@ export function PremiumFooter({ contact }: { contact: PortfolioContent["contact"
 
       <div className="wrap flex items-center justify-between gap-4 border-t border-[var(--line)] py-6">
         <span className="eyebrow">© {new Date().getFullYear()} Ranveer Kaushal · All frames reserved</span>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="eyebrow flex cursor-pointer items-center gap-2 transition-colors hover:text-[var(--bone)]" aria-label="Back to top">
+        <button onClick={() => smoothScrollTo(0)} className="eyebrow flex cursor-pointer items-center gap-2 transition-colors hover:text-[var(--bone)]" aria-label="Back to top">
           Top <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>

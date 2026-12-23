@@ -69,7 +69,19 @@ export function Cursor() {
       if (!visible) { rx = x; ry = y; show(true) }
       d.style.transform = `translate3d(${x}px, ${y}px, 0)`
       setLabelFrom(e.target as Element)
+      magnet(e.target as Element)
       kick()
+    }
+    // buttons marked data-magnetic lean toward the pointer and spring back when it leaves
+    let mag: HTMLElement | null = null
+    const magnet = (el: Element | null) => {
+      const m = el?.closest<HTMLElement>("[data-magnetic]") ?? null
+      if (mag && mag !== m) mag.style.transform = ""
+      mag = m
+      if (!m) return
+      const r = m.getBoundingClientRect()
+      const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2)
+      m.style.transform = `translate3d(${dx * 0.28}px, ${dy * 0.34}px, 0)`
     }
     // content moves under a still mouse while scrolling: re-check what is under it
     let scrollQueued = false
@@ -78,7 +90,7 @@ export function Cursor() {
       scrollQueued = true
       requestAnimationFrame(() => { scrollQueued = false; setLabelFrom(document.elementFromPoint(x, y)) })
     }
-    const out = (e: MouseEvent) => { if (!e.relatedTarget) show(false) }
+    const out = (e: MouseEvent) => { if (!e.relatedTarget) { show(false); magnet(null) } }
     const over = (e: MouseEvent) => { if ((e.target as Element)?.tagName === "IFRAME") show(false) }
     const blur = () => show(false)
     const down = () => r.classList.add("is-press")

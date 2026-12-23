@@ -76,6 +76,7 @@ export function PremiumNavbar({ contact }: { contact?: PortfolioContent["contact
           <div className="flex items-center gap-5">
           <ThemeToggle />
           <button
+            data-magnetic
             ref={menuBtn}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
@@ -148,7 +149,7 @@ export function PremiumNavbar({ contact }: { contact?: PortfolioContent["contact
               <div className="eyebrow mb-3">Theme</div>
               <ThemeSegment tabIndex={open ? 0 : -1} />
             </div>
-            <button onClick={() => go("contact")} tabIndex={open ? 0 : -1} className="pill pill-solid">Book a project</button>
+            <button onClick={() => go("contact")} tabIndex={open ? 0 : -1} data-magnetic className="pill pill-solid">Book a project</button>
           </div>
         </div>
         <div className="wrap eyebrow flex shrink-0 justify-between gap-4 border-t border-[var(--line)] py-5">

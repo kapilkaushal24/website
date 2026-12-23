@@ -29,7 +29,7 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-2xl font-black uppercase tracking-tight text-foreground">{title}</h2>
+        <h2 className="admin-title">{title}</h2>
         {description && <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}
       </div>
       {children}
@@ -339,7 +339,7 @@ export function HeroEditor({ content, onChange }: { content: PortfolioContent; o
         <TextField label="Headline line 1" value={hero.line1} onChange={(line1) => set({ line1 })} />
         <TextField label="Headline line 2 (outlined)" value={hero.line2} onChange={(line2) => set({ line2 })} />
         <TextField label="Headline line 3" value={hero.line3} onChange={(line3) => set({ line3 })} />
-        <TextField label="Glitch word (pink)" value={hero.highlight} onChange={(highlight) => set({ highlight })} />
+        <TextField label="Accent word (orange)" value={hero.highlight} onChange={(highlight) => set({ highlight })} />
       </Grid>
       <TextArea label="Intro" value={hero.intro} onChange={(intro) => set({ intro })} rows={3} />
       <div>
@@ -416,7 +416,7 @@ export function AboutEditor({ content, onChange }: { content: PortfolioContent; 
       <Grid>
         <TextField label="Name" value={about.name} onChange={(name) => set({ name })} />
         <TextField label="Subtitle" value={about.subtitle} onChange={(subtitle) => set({ subtitle })} />
-        <TextField label="Heading" value={about.title} onChange={(title) => set({ title })} hint="The last word is shown in pink." />
+        <TextField label="Heading" value={about.title} onChange={(title) => set({ title })} hint="The last word is shown in the orange accent." />
       </Grid>
       <div className="space-y-3">
         <h3 className="hud text-muted-foreground">Story paragraphs</h3>

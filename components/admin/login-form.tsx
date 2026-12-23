@@ -31,16 +31,17 @@ export function LoginForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07070a] px-4">
-      <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="glow-pink pointer-events-none absolute -left-40 top-0 h-[36rem] w-[36rem]" aria-hidden="true" />
-      <form onSubmit={submit} className="panel viewfinder relative w-full max-w-sm p-8">
-        <span className="vf-corner tl" /><span className="vf-corner tr" /><span className="vf-corner bl" /><span className="vf-corner br" />
-        <div className="hud mb-6 flex items-center gap-2 text-muted-foreground">
+    <main className="admin relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+      <div className="admin-glow" aria-hidden="true" />
+      <video className="admin-login-leak" src="/fx/light-leak.mp4" autoPlay muted loop playsInline aria-hidden="true" />
+      <form onSubmit={submit} className="admin-card admin-enter relative w-full max-w-sm p-8">
+        <div className="mb-8 flex items-center gap-2.5 text-sm">
           <span className="rec-dot" aria-hidden="true" />
-          <span>Ranveer<span className="text-accent">.vfx</span> · Admin</span>
+          <span className="font-semibold tracking-tight">Ranveer<span className="font-serif italic font-normal text-accent">.vfx</span></span>
+          <span className="ml-auto rounded-full border border-[var(--a-line-strong)] px-2.5 py-0.5 text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">Studio</span>
         </div>
-        <h1 className="mb-6 text-3xl font-black uppercase tracking-tight text-foreground">Sign in</h1>
+        <h1 className="admin-title mb-1">Welcome <em className="text-accent">back.</em></h1>
+        <p className="mb-7 text-sm text-muted-foreground">Sign in to edit your portfolio.</p>
 
         {configured ? (
           <>
@@ -82,9 +83,9 @@ export function LoginForm({ configured }: { configured: boolean }) {
             <button
               type="submit"
               disabled={busy || !password || !username}
-              className="hud mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-accent font-bold text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="admin-btn admin-btn-solid mt-7 h-12 w-full justify-center"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />} Enter
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />} Sign in
             </button>
           </>
         ) : (

@@ -134,7 +134,7 @@ export function PremiumContact({ contact }: { contact: PortfolioContent["contact
 
               <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
                 <p className="text-sm text-[var(--muted-foreground)]">{valid ? "Ready when you are." : "Name, email, project type and a few lines about it."}</p>
-                <button type="submit" disabled={sending || !valid} className={cn("pill pill-solid", (!valid || sending) && "cursor-not-allowed opacity-40")}>
+                <button type="submit" data-magnetic disabled={sending || !valid} className={cn("pill pill-solid", (!valid || sending) && "cursor-not-allowed opacity-40")}>
                   {sending ? "Sending…" : "Send the brief"} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

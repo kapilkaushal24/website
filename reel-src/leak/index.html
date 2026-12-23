@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Light leak / film burn (made in code)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// A seamless 6 s light-leak / film-burn loop on pure black, for the site's section transitions
+// (composited with mix-blend-mode: screen, so black disappears). Lemo-Opuscar page contract: READY / render(t) / DUR.
+import { clamp, mulberry, vnoise, TAU } from '/core/lib.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const W = innerWidth, H = innerHeight; cv.width = W; cv.height = H;
+const DUR = 6;
+const rnd = mulberry(7);
+// tungsten / amber / ember palette with one cool teal kiss (the site's grade)
+const COLS = [[255, 120, 48], [255, 178, 92], [255, 84, 40], [255, 214, 160], [255, 140, 70], [63, 193, 176]];
+const blobs = Array.from({ length: 9 }, (_, i) => ({
+  x: i % 2 ? -.05 + rnd() * .2 : .85 + rnd() * .2, y: rnd(), r: .22 + rnd() * .3, c: COLS[i % COLS.length], a: i === 5 ? .14 : .4 + rnd() * .35,
+  fx: 1 + Math.floor(rnd() * 2), fy: 1 + Math.floor(rnd() * 2), ph: rnd() * TAU, ph2: rnd() * TAU,
+}));
+const L = (t, f, ph) => Math.sin(TAU * f * t / DUR + ph);           // periodic in DUR, so the loop is seamless
+
+function render(t) {
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter';
+  // a slow "breath" plus a film flicker that also loops
+  const breath = .62 + .38 * (.5 + .5 * L(t, 1, 0));
+  const flick = .9 + .1 * Math.sin(TAU * 12 * t / DUR) * Math.sin(TAU * 5 * t / DUR + 1);
+  for (const b of blobs) {
+    const x = (b.x + .12 * L(t, b.fx, b.ph)) * W, y = (b.y + .25 * L(t, b.fy, b.ph2)) * H;
+    const r = b.r * Math.max(W, H) * (.85 + .15 * L(t, 1, b.ph2));
+    const a = b.a * breath * flick * (.6 + .4 * (.5 + .5 * L(t, b.fx, b.ph + 1)));
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const [R, G, B] = b.c;
+    gr.addColorStop(0, `rgba(${R},${G},${B},${a})`);
+    gr.addColorStop(.45, `rgba(${R},${G},${B},${a * .35})`);
+    gr.addColorStop(1, `rgba(${R},${G},${B},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+  // burn streak sweeping across the frame edge (the classic leak from the gate)
+  const sx = (.5 + .7 * L(t, 1, 2.2)) * W;
+  const st = g.createLinearGradient(sx - W * .12, 0, sx + W * .12, 0);
+  st.addColorStop(0, 'rgba(255,90,30,0)'); st.addColorStop(.5, `rgba(255,170,90,${.16 * breath})`); st.addColorStop(1, 'rgba(255,90,30,0)');
+  g.fillStyle = st; g.fillRect(0, 0, W, H);
+  // fine grain so it never looks like a flat gradient
+  g.globalCompositeOperation = 'source-over';
+  const img = g.getImageData(0, 0, W, H), d = img.data, seed = Math.floor(t * 24) % (DUR * 24);
+  const gr = mulberry(seed + 1);
+  for (let i = 0; i < d.length; i += 4) { const n = (gr() - .5) * 14; d[i] = clamp(d[i] + n, 0, 255); d[i + 1] = clamp(d[i + 1] + n, 0, 255); d[i + 2] = clamp(d[i + 2] + n, 0, 255); }
+  g.putImageData(img, 0, 0);
+}
+window.DUR = DUR;
+window.render = render;
+render(0);
+window.READY = true;
+</script></body></html>

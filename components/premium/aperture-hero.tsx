@@ -42,6 +42,14 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
     const dir = window.innerWidth < 900 ? "sm" : "lg"
     const list: HTMLImageElement[] = []
     const ok: boolean[] = []
+    let settled = 0
+    // tell the intro slate how far loading has got
+    const report = () => {
+      settled++
+      const f = settled / FRAMES
+      ;(window as unknown as { __apertureProgress?: number }).__apertureProgress = f
+      window.dispatchEvent(new CustomEvent("aperture:progress", { detail: f }))
+    }
     for (let i = 0; i < FRAMES; i++) {
       const im = new Image()
       im.decoding = "async"
@@ -50,8 +58,9 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
         () => {
           ok[i] = true
           if (i === 0 || i === want.current) { drawn.current = -1; draw(want.current) }
+          report()
         },
-        () => {},
+        report,
       )
       list.push(im)
     }
@@ -177,7 +186,7 @@ export function ApertureHero({ hero }: { hero: PortfolioContent["hero"] }) {
                 Thirty-two seconds, <span className="serif-i">every</span> cut on the beat.
               </p>
             </div>
-            <button type="button" className="pill pill-solid shrink-0" onClick={() => setReelAt(video.current?.currentTime ?? 0)}>
+            <button type="button" data-magnetic className="pill pill-solid shrink-0" onClick={() => setReelAt(video.current?.currentTime ?? 0)}>
               <Volume2 className="h-4 w-4" aria-hidden="true" /> Watch with sound
             </button>
           </div>

@@ -39,3 +39,6 @@ next-env.d.ts
 /reel-src/preview/
 /reel-src/lens/out/
 /reel-src/lens/stills/
+/reel-src/leak/out/
+/reel-src/leak/stills/
+/reel-src/out-render.log

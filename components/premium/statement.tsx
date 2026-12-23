@@ -44,7 +44,7 @@ export function Statement({ hero }: { hero: PortfolioContent["hero"] }) {
   )
 
   return (
-    <section aria-label="About the work" className="relative bg-[var(--ink)] py-28 md:py-44">
+    <section id="intro" aria-label="About the work" className="relative bg-[var(--ink)] py-28 md:py-44">
       <div className="wrap">
         <div className="eyebrow mb-10 flex items-center gap-4">
           <span className="text-[var(--accent)]">(01)</span> The cut

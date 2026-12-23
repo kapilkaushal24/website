@@ -1,9 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle, BriefcaseBusiness, Clapperboard, ExternalLink, FolderTree, Images, Loader2, LogOut, MessageSquareQuote,
-  MonitorPlay, Save, Sparkles, UserRound, Contact as ContactIcon, KeyRound, Cloud, HardDrive,
+  MonitorPlay, Save, Sparkles, UserRound, Contact as ContactIcon, KeyRound, Cloud, HardDrive, Check, X,
 } from "lucide-react"
 import type { PortfolioContent } from "@/lib/content/types"
 import { cn } from "@/lib/utils"
@@ -54,7 +54,7 @@ export function AdminApp({
   const selectTab = (id: TabId) => {
     setTab(id)
     history.replaceState(null, "", `#${id}`)
-    window.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   // Warn before leaving with unsaved edits.
@@ -112,51 +112,81 @@ export function AdminApp({
 
   const editorProps = { content, onChange: setContent }
 
+  // sliding highlight behind the active tab
+  const navRef = useRef<HTMLUListElement>(null)
+  const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const ul = navRef.current
+      const el = ul?.querySelector<HTMLElement>(`[data-tab="${tab}"]`)
+      if (!ul || !el) return
+      const u = ul.getBoundingClientRect(), r = el.getBoundingClientRect()
+      setPill({ x: r.left - u.left + ul.scrollLeft, y: r.top - u.top + ul.scrollTop, w: r.width, h: r.height })
+      if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" })
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [tab])
+
+  // the save status shows as a toast that fades itself out after a success
+  useEffect(() => {
+    if (status.kind !== "ok") return
+    const t = window.setTimeout(() => setStatus((s) => (s.kind === "ok" ? { kind: "idle" } : s)), 3200)
+    return () => window.clearTimeout(t)
+  }, [status.kind])
+  const toast =
+    status.kind === "saving" ? { tone: "muted", text: "Saving…" }
+    : status.kind === "ok" ? { tone: "ok", text: status.message ?? "Saved." }
+    : status.kind === "error" ? { tone: "error", text: status.message ?? "Save failed" }
+    : null
+  const current = TABS.find((t) => t.id === tab)!
+
   return (
-    <div className="min-h-screen bg-[#07070a] text-foreground">
+    <div className="admin min-h-screen text-foreground">
+      <div className="admin-glow" aria-hidden="true" />
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07070a]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[var(--a-line)] bg-[color-mix(in_srgb,var(--a-bg)_78%,transparent)] backdrop-blur-xl">
         <div className="flex h-16 items-center gap-3 px-4 md:px-6">
-          <span className="flex items-center gap-2 font-extrabold uppercase tracking-tight">
+          <a href="/admin" className="flex items-center gap-2.5">
             <span className="rec-dot" aria-hidden="true" />
-            <span>Ranveer<span className="text-accent">.vfx</span></span>
-            <span className="hud ml-1 border border-white/15 px-2 py-1 text-[0.55rem] text-muted-foreground">Admin</span>
-            <span
-              className="hud ml-1 hidden items-center gap-1.5 text-[0.55rem] text-muted-foreground lg:inline-flex"
-              title={storage === "netlify" ? "Saving to Netlify Blobs: changes go live right away" : "Saving to files in your website folder"}
-            >
-              {storage === "netlify" ? <Cloud className="h-3.5 w-3.5 text-[var(--vfx-cyan)]" aria-hidden="true" /> : <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />}
-              {storage === "netlify" ? "Live · Netlify" : "Local files"} · {username}
-            </span>
+            <span className="text-[1.05rem] font-semibold tracking-tight">Ranveer<span className="font-serif italic font-normal text-accent">.vfx</span></span>
+            <span className="ml-1 hidden rounded-full border border-[var(--a-line-strong)] px-2.5 py-0.5 text-[0.62rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">Studio</span>
+          </a>
+          <span
+            className="ml-2 hidden items-center gap-1.5 rounded-full bg-[var(--a-field)] px-3 py-1 text-[0.7rem] text-muted-foreground lg:inline-flex"
+            title={storage === "netlify" ? "Saving to Netlify Blobs: changes go live right away" : "Saving to files in your website folder"}
+          >
+            {storage === "netlify" ? <Cloud className="h-3.5 w-3.5 text-[var(--a-teal)]" aria-hidden="true" /> : <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />}
+            {storage === "netlify" ? "Live on Netlify" : "Local files"} · {username}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hud hidden text-[0.6rem] sm:inline" role="status" aria-live="polite">
-              {status.kind === "saving" && <span className="text-muted-foreground">Saving…</span>}
-              {status.kind === "ok" && <span className="text-emerald-400">{status.message}</span>}
-              {status.kind === "error" && <span className="text-red-400">{status.message}</span>}
-              {status.kind === "idle" && dirty && <span className="text-amber-300">Unsaved changes</span>}
-            </span>
-            <a href="/" target="_blank" rel="noopener noreferrer" className="hud hidden h-10 items-center gap-2 border border-white/15 px-3 text-[0.6rem] hover:border-accent hover:text-accent md:inline-flex">
+            {dirty && status.kind === "idle" && (
+              <span className="admin-fade hidden items-center gap-2 text-xs text-amber-200/90 sm:inline-flex">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden="true" /> Unsaved changes
+              </span>
+            )}
+            <a href="/" target="_blank" rel="noopener noreferrer" className="admin-btn hidden md:inline-flex">
               View site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={save}
               disabled={!writable || !dirty || status.kind === "saving"}
-              className="hud inline-flex h-10 cursor-pointer items-center gap-2 bg-accent px-4 text-[0.62rem] font-bold text-accent-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="admin-btn admin-btn-solid"
+              title="Save (Ctrl+S)"
             >
               {status.kind === "saving" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
             </button>
-            <button type="button" onClick={logout} className="flex h-10 w-10 cursor-pointer items-center justify-center border border-white/15 hover:border-accent hover:text-accent" aria-label="Sign out">
+            <button type="button" onClick={logout} className="admin-btn admin-btn-icon" aria-label="Sign out">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
-        {status.kind === "error" && <p className="border-t border-red-400/20 bg-red-950/40 px-4 py-2 text-sm text-red-300 sm:hidden">{status.message}</p>}
       </header>
 
       {!writable && (
-        <div className="flex items-start gap-3 border-b border-amber-400/20 bg-amber-950/30 px-4 py-3 text-sm text-amber-200 md:px-6">
+        <div className="mx-4 mt-4 flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-950/30 px-4 py-3 text-sm text-amber-200 md:mx-6">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
             Read-only. This server can&apos;t save content. On Netlify, check that the site was deployed with the Netlify Blobs
@@ -165,22 +195,31 @@ export function AdminApp({
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row">
+      <div className="relative flex flex-col md:flex-row">
         {/* Sidebar */}
-        <nav aria-label="Admin sections" className="border-b border-white/10 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-60 md:shrink-0 md:border-b-0 md:border-r">
-          <ul className="flex gap-1 overflow-x-auto p-2 md:flex-col md:p-3">
+        <nav aria-label="Admin sections" className="border-b border-[var(--a-line)] md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+          <p className="hidden px-6 pb-2 pt-6 text-[0.62rem] font-medium uppercase tracking-[0.2em] text-muted-foreground/70 md:block">Content</p>
+          <ul ref={navRef} className="relative flex gap-1 overflow-x-auto p-2 md:flex-col md:px-3 md:py-1">
+            {pill && (
+              <span
+                className="admin-pill pointer-events-none absolute left-0 top-0 rounded-xl"
+                style={{ transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`, width: pill.w, height: pill.h }}
+                aria-hidden="true"
+              />
+            )}
             {TABS.map((t) => (
-              <li key={t.id}>
+              <li key={t.id} className="relative">
                 <button
                   type="button"
+                  data-tab={t.id}
                   onClick={() => selectTab(t.id)}
                   aria-current={tab === t.id ? "page" : undefined}
                   className={cn(
-                    "flex w-full shrink-0 cursor-pointer items-center gap-3 whitespace-nowrap px-3 py-2.5 text-left text-sm transition-colors",
-                    tab === t.id ? "bg-accent/10 text-foreground shadow-[inset_2px_0_0_var(--accent)]" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
+                    "relative flex w-full shrink-0 cursor-pointer items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-300",
+                    tab === t.id ? "text-foreground" : "text-muted-foreground hover:bg-[var(--a-field)] hover:text-foreground",
                   )}
                 >
-                  <t.icon className={cn("h-4 w-4", tab === t.id && "text-accent")} aria-hidden="true" />
+                  <t.icon className={cn("h-4 w-4 transition-colors duration-300", tab === t.id && "text-accent")} aria-hidden="true" />
                   {t.label}
                 </button>
               </li>
@@ -188,20 +227,50 @@ export function AdminApp({
           </ul>
         </nav>
 
-        <main className="min-w-0 flex-1 px-4 py-8 md:px-10 md:py-10">
+        <main className="min-w-0 flex-1 px-4 py-8 md:px-10 md:py-12">
           <div className="mx-auto max-w-4xl">
-            {tab === "projects" && <ProjectsEditor {...editorProps} />}
-            {tab === "categories" && <CategoriesEditor {...editorProps} />}
-            {tab === "media" && <MediaLibrary content={content} />}
-            {tab === "hero" && <HeroEditor {...editorProps} />}
-            {tab === "services" && <ServicesEditor {...editorProps} />}
-            {tab === "about" && <AboutEditor {...editorProps} />}
-            {tab === "work" && <WorkEditor {...editorProps} />}
-            {tab === "reviews" && <TestimonialsEditor {...editorProps} />}
-            {tab === "contact" && <ContactEditor {...editorProps} />}
-            {tab === "account" && <AccountSettings username={username} onUsernameChange={setUsername} />}
+            <p className="mb-2 flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground/80">
+              <current.icon className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Studio / {current.label}
+            </p>
+            <div key={tab} className="admin-enter">
+              {tab === "projects" && <ProjectsEditor {...editorProps} />}
+              {tab === "categories" && <CategoriesEditor {...editorProps} />}
+              {tab === "media" && <MediaLibrary content={content} />}
+              {tab === "hero" && <HeroEditor {...editorProps} />}
+              {tab === "services" && <ServicesEditor {...editorProps} />}
+              {tab === "about" && <AboutEditor {...editorProps} />}
+              {tab === "work" && <WorkEditor {...editorProps} />}
+              {tab === "reviews" && <TestimonialsEditor {...editorProps} />}
+              {tab === "contact" && <ContactEditor {...editorProps} />}
+              {tab === "account" && <AccountSettings username={username} onUsernameChange={setUsername} />}
+            </div>
           </div>
         </main>
+      </div>
+
+      {/* save toast */}
+      <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2" role="status" aria-live="polite">
+        {toast && (
+          <div
+            key={toast.text}
+            className={cn(
+              "admin-toast pointer-events-auto flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm shadow-[0_20px_50px_-15px_rgb(0_0_0/0.7)] backdrop-blur-xl",
+              toast.tone === "ok" && "border-[var(--a-teal)]/40 bg-[color-mix(in_srgb,var(--a-panel)_90%,transparent)] text-foreground",
+              toast.tone === "error" && "border-red-400/40 bg-red-950/80 text-red-200",
+              toast.tone === "muted" && "border-[var(--a-line)] bg-[color-mix(in_srgb,var(--a-panel)_90%,transparent)] text-muted-foreground",
+            )}
+          >
+            {toast.tone === "ok" && <Check className="h-4 w-4 text-[var(--a-teal)]" aria-hidden="true" />}
+            {toast.tone === "error" && <AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+            {toast.tone === "muted" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {toast.text}
+            {toast.tone === "error" && (
+              <button type="button" onClick={() => setStatus({ kind: "idle" })} className="ml-1 cursor-pointer opacity-70 hover:opacity-100" aria-label="Dismiss">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

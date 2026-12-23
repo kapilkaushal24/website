@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { Check, Loader2 } from "lucide-react"
-import { TextField } from "./fields"
+import { TextField, inputClass } from "./fields"
 
 export function AccountSettings({ username, onUsernameChange }: { username: string; onUsernameChange: (u: string) => void }) {
   const [newUsername, setNewUsername] = useState(username)
@@ -44,7 +44,7 @@ export function AccountSettings({ username, onUsernameChange }: { username: stri
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-2xl font-black uppercase tracking-tight text-foreground">Account</h2>
+        <h2 className="admin-title">Account</h2>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
           Change your admin username or password. Other devices that are signed in will be signed out.
         </p>
@@ -113,7 +113,7 @@ function PasswordField({
         id={id}
         type="password"
         autoComplete={autoComplete}
-        className="w-full border border-white/10 bg-[#07070a] px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+        className={inputClass}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}

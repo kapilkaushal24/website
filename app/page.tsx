@@ -9,6 +9,10 @@ import { PremiumTestimonials } from "@/components/premium/testimonials"
 import { PremiumContact } from "@/components/premium/contact"
 import { PremiumFooter } from "@/components/premium/footer"
 import { Cursor } from "@/components/premium/cursor"
+import { Slate } from "@/components/premium/slate"
+import { Timeline } from "@/components/premium/timeline"
+import { LightLeak } from "@/components/premium/light-leak"
+import { SmoothScroll } from "@/components/premium/smooth-scroll"
 import { ToolMarquee } from "@/components/tool-marquee"
 import { DEFAULT_MOTION_LAB } from "@/lib/content/reel"
 import { getContent } from "@/lib/content/store"
@@ -21,6 +25,8 @@ export default async function Home() {
 
   return (
     <>
+      <Slate />
+      <SmoothScroll />
       <Cursor />
       <div className="film-grain" aria-hidden="true" />
       <PremiumNavbar contact={content.contact} />
@@ -36,6 +42,8 @@ export default async function Home() {
         <PremiumContact contact={content.contact} />
       </main>
       <PremiumFooter contact={content.contact} />
+      <Timeline />
+      <LightLeak />
     </>
   )
 }

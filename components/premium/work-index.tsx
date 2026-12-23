@@ -97,7 +97,7 @@ export function WorkIndex({ projects, categories: categoryList, workHistory }: {
         <div ref={area} className="relative" onPointerLeave={() => setHover(null)}>
           <ul className="work-list border-t border-[var(--line)]">
             {list.map((p, i) => (
-              <li key={p.id} className="border-b border-[var(--line)]">
+              <li key={p.id} data-reveal className="line-draw border-b border-[var(--line)]">
                 <button
                   type="button"
                   data-cursor="Play"

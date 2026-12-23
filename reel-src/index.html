@@ -21,7 +21,7 @@ const MODE = Q.get('mode') || 'reel';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const W = innerWidth, H = innerHeight; cv.width = W; cv.height = H;
 const S = W / 1920;                         // everything is drawn in a 1920x1080 design space
-const PINK = '#ff2e63', CYAN = '#22d3ee', BG = '#07070a', WHITE = '#f4f4f6', AMBER = '#ffb547';
+const PINK = '#ff6a3d', CYAN = '#3fc1b0', BG = '#0b0a09', WHITE = '#efe8dc', AMBER = '#ffc25e'; // tungsten + teal grade palette (name PINK kept for the accent)
 const FPS = 30;
 
 // ---------- assets ----------
@@ -131,8 +131,8 @@ function flash(lt, d) {
   if (dark && kind !== 'outline') {
     const k = (1 - eo(u * 3)) * 26;
     ctx.globalCompositeOperation = 'lighter';
-    text(w, -k, 0, { size, color: 'rgba(255,46,99,.9)', align: 'center', base: 'middle', ls: -8 });
-    text(w, k, 0, { size, color: 'rgba(34,211,238,.9)', align: 'center', base: 'middle', ls: -8 });
+    text(w, -k, 0, { size, color: 'rgba(255,106,61,.9)', align: 'center', base: 'middle', ls: -8 });
+    text(w, k, 0, { size, color: 'rgba(63,193,176,.9)', align: 'center', base: 'middle', ls: -8 });
     ctx.globalCompositeOperation = 'source-over';
   }
   if (kind === 'outline') text(w, 0, 0, { size, color: fg, align: 'center', base: 'middle', ls: -8, stroke: 5 });
@@ -149,7 +149,7 @@ function flash(lt, d) {
 // 3 · Name title: letterspace materialise + outline fill
 function nameTitle(lt, d) {
   rect(0, 0, 1920, 1080, BG); grid(.045);
-  const glow = ctx.createRadialGradient(560, 380, 0, 560, 380, 900); glow.addColorStop(0, 'rgba(255,46,99,.18)'); glow.addColorStop(1, 'rgba(255,46,99,0)');
+  const glow = ctx.createRadialGradient(560, 380, 0, 560, 380, 900); glow.addColorStop(0, 'rgba(255,106,61,.18)'); glow.addColorStop(1, 'rgba(255,106,61,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, 1920, 1080);
   const out = seg(lt, d - .35, d), zs = 1 + ei(out) * 1.6;
   ctx.save(); ctx.translate(960, 540); ctx.scale(zs, zs); ctx.translate(-960, -540); ctx.globalAlpha = 1 - ei(out);
@@ -228,8 +228,8 @@ function timeline(lt, d) {
   // V2 fx and audio
   const fxA = loop ? 1 : eo(seg(lt, 1.1, 1.5));
   for (const [s0, s1, n] of [[.4, 1.6, 'TITLE'], [2.4, 3.6, 'ROTO'], [4.3, 5.4, '3D TRACK']]) {
-    const x = tx + tw * s0 / SEQ, w = tw * (s1 - s0) / SEQ; rect(x, ty + 10, w * fxA, 60, '#6d1238'); rect(x, ty + 10, w * fxA, 4, PINK);
-    if (fxA > .9) text(n, x + 12, ty + 46, { size: 16, fam: 'M', weight: 700, color: '#ffd1dd' });
+    const x = tx + tw * s0 / SEQ, w = tw * (s1 - s0) / SEQ; rect(x, ty + 10, w * fxA, 60, '#6b2a12'); rect(x, ty + 10, w * fxA, 4, PINK);
+    if (fxA > .9) text(n, x + 12, ty + 46, { size: 16, fam: 'M', weight: 700, color: '#ffdcc8' });
   }
   const audA = loop ? 1 : eo(seg(lt, 1.3, 1.9));
   for (const [y, seed, col] of [[ty + 170, 1, '#0f5f55'], [ty + 240, 2, '#3d2a6b']]) {
@@ -395,7 +395,7 @@ function stats(lt, d) {
 // 8 · End card lockup with grain dissolve
 function endCard(lt, d) {
   rect(0, 0, 1920, 1080, BG);
-  const glow = ctx.createRadialGradient(960, 470, 0, 960, 470, 800); glow.addColorStop(0, 'rgba(255,46,99,.16)'); glow.addColorStop(1, 'rgba(255,46,99,0)');
+  const glow = ctx.createRadialGradient(960, 470, 0, 960, 470, 800); glow.addColorStop(0, 'rgba(255,106,61,.16)'); glow.addColorStop(1, 'rgba(255,106,61,0)');
   ctx.fillStyle = glow; ctx.fillRect(0, 0, 1920, 1080);
   // logo box draws on
   const L = 170, lx = 960 - L / 2, ly = 250, per = 4 * L, p = eio(seg(lt, 0, .6));
@@ -407,7 +407,7 @@ function endCard(lt, d) {
   const a2 = eo(seg(lt, 1.1, 1.5));
   const w1 = measure("Let's make it ", 64, 700), w2 = measure('move.', 64, 900), x0 = 960 - (w1 + w2) / 2;
   text("Let's make it ", x0, 760, { size: 64, weight: 700, color: 'rgba(255,255,255,.9)', alpha: a2 });
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; text('move.', x0 + w1 - 5, 760, { size: 64, color: 'rgba(34,211,238,.8)', alpha: a2 }); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; text('move.', x0 + w1 - 5, 760, { size: 64, color: 'rgba(63,193,176,.8)', alpha: a2 }); ctx.restore();
   text('move.', x0 + w1, 760, { size: 64, color: PINK, alpha: a2 });
   text('@ranveer.vfx   ·   booking projects for 2027', 960, 960, { size: 24, fam: 'M', weight: 400, ls: 4, color: 'rgba(255,255,255,.55)', align: 'center', alpha: eo(seg(lt, 1.4, 1.8)) });
   // grain dissolve to black
@@ -433,7 +433,7 @@ function neon(lt, d) {
   };
   const o1 = fl(1), o2 = fl(2);
   const pool = (cx, cy, col, a) => { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 900); g.addColorStop(0, col.replace('A', .22 * a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080); };
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; pool(960, 380, 'rgba(34,211,238,A)', o1); pool(960, 700, 'rgba(255,46,99,A)', o2); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; pool(960, 380, 'rgba(63,193,176,A)', o1); pool(960, 700, 'rgba(255,106,61,A)', o2); ctx.restore();
   tube('CUT TO', 960, 380, 210, CYAN, o1);
   tube('BLACK', 960, 660, 260, PINK, o2);
   text('OPEN LATE · EDIT BAY 04', 960, 930, { size: 26, fam: 'M', weight: 700, ls: 8, color: 'rgba(255,255,255,.45)', align: 'center' });
@@ -497,7 +497,7 @@ function dataStory(lt, d) {
     ctx.save(); ctx.beginPath(); const N = 120;
     for (let i = 0; i <= N * p; i++) { const s = i / N, x = x0 + s * w, y = y0 - fn(s) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
-    if (fill) { ctx.lineTo(x0 + p * w, y0); ctx.lineTo(x0, y0); const g = ctx.createLinearGradient(0, y0 - h, 0, y0); g.addColorStop(0, 'rgba(255,46,99,.35)'); g.addColorStop(1, 'rgba(255,46,99,0)'); ctx.fillStyle = g; ctx.fill(); }
+    if (fill) { ctx.lineTo(x0 + p * w, y0); ctx.lineTo(x0, y0); const g = ctx.createLinearGradient(0, y0 - h, 0, y0); g.addColorStop(0, 'rgba(255,106,61,.35)'); g.addColorStop(1, 'rgba(255,106,61,0)'); ctx.fillStyle = g; ctx.fill(); }
     ctx.restore();
   };
   draw(before, 'rgba(255,255,255,.35)', false); draw(after, PINK, true);

@@ -50,7 +50,7 @@ const M = {
   inside: new THREE.MeshStandardMaterial({ color: '#040405', metalness: 0, roughness: 1, side: THREE.BackSide }),
   matte: new THREE.MeshStandardMaterial({ color: '#060607', metalness: 0, roughness: 1, side: THREE.DoubleSide }),
   blade: new THREE.MeshPhysicalMaterial({ color: '#4a4a52', metalness: .9, roughness: .26, clearcoat: .4, side: THREE.DoubleSide }),
-  accent: new THREE.MeshPhysicalMaterial({ color: '#ff2e63', metalness: .2, roughness: .35, clearcoat: 1 }),
+  accent: new THREE.MeshPhysicalMaterial({ color: '#ff6a3d', metalness: .2, roughness: .35, clearcoat: 1 }),
   glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0, roughness: .02, transmission: 1, ior: 1.62, thickness: 9, dispersion: 4,
     iridescence: .35, iridescenceIOR: 1.35, iridescenceThicknessRange: [220, 720], specularIntensity: 1, envMapIntensity: 1.4, transparent: false }),
 };
@@ -66,7 +66,7 @@ function engraving() {
   const marks = ['∞', '10', '5', '3', '2', '1.5', '1.2', '1', '0.8', '0.6', '0.45 m'];
   marks.forEach((m, i) => { const x = 1500 + i * 230; g.fillText(m, x, 60); g.fillRect(x + 6, 100, 3, 34); });
   for (let x = 1500; x < 3900; x += 46) g.fillRect(x + 6, 120, 2, 18);
-  g.fillStyle = '#ff2e63'; g.fillRect(1440, 96, 6, 40);
+  g.fillStyle = '#ff6a3d'; g.fillRect(1440, 96, 6, 40);
   g.fillStyle = '#9a9aa2'; g.font = '400 34px Arial'; g.fillText('MADE IN CODE · No. 0001', 120, 118);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; return t;
 }
@@ -85,7 +85,7 @@ cyl(36.6, -33, -5, M.rubber);                                                   
 }
 lathe([[34.6, -5], [35.3, -4.5], [35.3, 9], [35.6, 9.5]], M.anod);
 { const band = cyl(35.32, -4.2, 8.6, new THREE.MeshPhysicalMaterial({ map: engraving(), metalness: .5, roughness: .38, clearcoat: .3 })); band.rotation.z = 0; }
-cyl(35.7, 9.4, 10.4, M.accent);                                                                                             // the one accent: a pink index ring
+cyl(35.7, 9.4, 10.4, M.accent);                                                                                             // the one accent: a tungsten index ring
 cyl(36.2, 10.4, 18, M.anod);
 { const n = 60, rib = new THREE.BoxGeometry(1.8, 1.1, 6.4); const im = new THREE.InstancedMesh(rib, M.anod, n); const o = new THREE.Object3D();
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; o.position.set(Math.cos(a) * 36.4, Math.sin(a) * 36.4, 14.2); o.rotation.set(0, 0, a); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } lens.add(im); }
@@ -117,7 +117,7 @@ function setIris(h, twist) {
 }
 // light behind the iris (what the site's video reveal grows out of)
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, '#ffe3d6'); gr.addColorStop(.8, '#ff8fa8'); gr.addColorStop(1, '#5a1830');
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, '#ffeedd'); gr.addColorStop(.8, '#ffa468'); gr.addColorStop(1, '#5a2410');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const glowMat = new THREE.MeshBasicMaterial({ color: '#ffffff', map: glowTex });
 { const c = new THREE.Mesh(new THREE.CircleGeometry(29, 96), glowMat); c.position.z = 2; lens.add(c); }

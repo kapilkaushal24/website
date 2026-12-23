@@ -25,14 +25,14 @@ export function PremiumServices({ services }: { services: Service[] }) {
             <p className="fade-up mt-8 max-w-sm text-base leading-7 text-[var(--muted-foreground)]">
               Every job ships colour graded, sound mixed and ready to publish. Send the footage, get a quote within 24 hours.
             </p>
-            <button onClick={() => scrollToSection("contact")} className="pill pill-solid fade-up mt-10">Start a project</button>
+            <span className="fade-up mt-10 inline-block"><button data-magnetic onClick={() => scrollToSection("contact")} className="pill pill-solid">Start a project</button></span>
           </div>
 
           <ul className="border-t border-[var(--line)]">
             {services.map((s, i) => {
               const isOpen = open === s.id
               return (
-                <li key={s.id} className="border-b border-[var(--line)]">
+                <li key={s.id} data-reveal className="line-draw border-b border-[var(--line)]">
                   <button
                     type="button"
                     aria-expanded={isOpen}

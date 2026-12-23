@@ -4,6 +4,7 @@ const [out, w = "1440", h = "900"] = process.argv.slice(2)
 const browser = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" })
 const page = await browser.newPage({ viewport: { width: +w, height: +h }, colorScheme: process.env.SCHEME || "dark" })
 const errs = []
+await page.addInitScript(() => { try { sessionStorage.setItem("rk-slate", "1") } catch {} })
 page.on("console", (m) => m.type() === "error" && errs.push(m.text()))
 page.on("pageerror", (e) => errs.push(String(e)))
 await page.goto("http://localhost:3100/", { waitUntil: "networkidle", timeout: 120000 })
