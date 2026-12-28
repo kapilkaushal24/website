@@ -13,7 +13,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # pnpm must be installed before setup-node, because `cache: 'pnpm'` runs pnpm.
       # pnpm 10 reads the lockfile format in pnpm-lock.yaml (lockfileVersion 9.0); pnpm 8 can't.
